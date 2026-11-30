@@ -5,15 +5,27 @@ declare(strict_types=1);
 
 function li_rotas(string $rota, string $metodo, array $eu): void
 {
+    // só por formulário (com CSRF) e com o aceite marcado
     if ($rota === 'linkedin/conectar') {
+        $id = (int) ($_POST['post'] ?? 0);
+        $tela = $id ? "/painel/post/$id/linkedin" : '/painel';
+        if ($metodo !== 'POST' || empty($_POST['aceite'])) {
+            aviso('Para conectar o LinkedIn, marque que aceita os Termos de Uso e a Política de Privacidade.', 'erro');
+            ir($tela);
+        }
         if (!li_configurado()) {
             aviso('O LinkedIn ainda não foi configurado no servidor.', 'erro');
             ir('/painel');
         }
         $estado = bin2hex(random_bytes(24));
         $_SESSION['li_estado'] = $estado;
-        $_SESSION['li_volta'] = (int) ($_GET['post'] ?? 0);
-        ir(li_url_autorizacao($estado));
+        $_SESSION['li_volta'] = $id;
+        q('INSERT INTO aceites (usuario_id, versao, quando) VALUES (?, ?, ?)', [$eu['id'], LEGAL_VERSAO, agora()]);
+        // página de passagem: o painel só permite formulários para o próprio site (CSP form-action)
+        $destino = e(li_url_autorizacao($estado));
+        echo '<!doctype html><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=' . $destino . '">'
+            . '<p><a href="' . $destino . '">Continuar para o LinkedIn</a></p>';
+        exit;
     }
     if ($rota === 'linkedin/retorno') {
         $estado = $_SESSION['li_estado'] ?? '';

@@ -1,5 +1,6 @@
 <?php
 $titulo = 'LinkedIn: ' . $post['titulo'];
+require_once RAIZ . '/app/textos_pc.php';
 require __DIR__ . '/cabeca.php';
 ?>
 <p class="atalhos">
@@ -48,7 +49,10 @@ require __DIR__ . '/cabeca.php';
         <button form="sair-li" class="perigo">Desconectar</button>
       <?php else: ?>
         <p class="dica">Entre no LinkedIn e autorize a publicação. A senha é digitada só no site do LinkedIn.</p>
-        <a class="botao-li" href="/painel/linkedin/conectar?post=<?= (int) $post['id'] ?>">Conectar LinkedIn</a>
+        <label class="marcar aceite"><input type="checkbox" name="aceite" value="1" form="entrar-li" required>
+          <span>Ao continuar com o LinkedIn, concordo com os <a href="<?= e(url_legal('pt', 'termos')) ?>" target="_blank" rel="noopener">Termos de Uso</a> e a
+          <a href="<?= e(url_legal('pt', 'privacidade')) ?>" target="_blank" rel="noopener">Política de Privacidade</a>.</span></label>
+        <button class="botao-li" form="entrar-li">Conectar LinkedIn</button>
       <?php endif ?>
       <button name="acao" value="salvar">Salvar rascunho</button>
     </section>
@@ -65,12 +69,13 @@ require __DIR__ . '/cabeca.php';
     <?php endif ?>
     <section class="caixa">
       <h2>Publicação manual</h2>
-      <p class="dica">Abre o LinkedIn já com o texto acima e baixa a imagem. Depois é só arrastar a imagem para a publicação.</p>
+      <p class="dica">Copia a imagem e abre o LinkedIn já com o texto acima. Dentro da publicação, aperte Ctrl+V para colar a imagem.</p>
       <button type="button" class="botao-li" data-abrir-li="<?= e($r['imagem']) ?>">Abrir no LinkedIn com o texto</button>
       <button type="button" data-copiar-texto>Copiar texto</button>
       <a class="botao-link" href="<?= e($r['imagem']) ?>" download>Baixar imagem</a>
     </section>
   </aside>
 </form>
+<form method="post" action="/painel/linkedin/conectar" id="entrar-li"><?= campo_csrf() ?><input type="hidden" name="post" value="<?= (int) $post['id'] ?>"></form>
 <form method="post" action="/painel/linkedin/desconectar" id="sair-li"><?= campo_csrf() ?><input type="hidden" name="post" value="<?= (int) $post['id'] ?>"></form>
 </main></body></html>

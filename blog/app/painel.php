@@ -4,6 +4,7 @@ declare(strict_types=1);
 // Painel dos editores: ajusta o post (texto e imagens). Não altera a estrutura da revista.
 
 require __DIR__ . '/seguranca.php';
+require_once __DIR__ . '/textos_pc.php';
 require __DIR__ . '/conteudo.php';
 require __DIR__ . '/linkedin_conteudo.php';
 require __DIR__ . '/linkedin_api.php';
@@ -71,6 +72,9 @@ if ($rota === 'instalar') {
 }
 
 if ($rota === 'entrar') {
+    if ($sem_usuarios) {
+        ir('/painel/instalar');      // primeiro acesso: ainda não há editor
+    }
     $erro = null;
     if ($metodo === 'POST') {
         exigir_csrf();
@@ -84,6 +88,29 @@ if ($rota === 'entrar') {
     }
     view('painel/entrar', ['modo' => 'entrar', 'erro' => $erro]);
     exit;
+}
+
+// material de compartilhamento para o editor que está lendo a revista
+if ($rota === 'compartilhar') {
+    header('Content-Type: application/json; charset=utf-8');
+    // sem o cookie do painel não abre sessão: visitante comum não ganha cookie
+    $eu = empty($_COOKIE['orv_painel']) ? null : usuario();
+    $post = $eu ? q('SELECT * FROM posts WHERE id = ?', [(int) ($_GET['id'] ?? 0)])->fetch() : false;
+    if (!$post) {
+        http_response_code($eu ? 404 : 401);
+        exit('{}');
+    }
+    $filho = li_registro((int) $post['id']) ?? li_sincronizar((int) $post['id']);
+    $texto = li_mostrar($filho['texto'], $post);
+    exit(json_encode([
+        'texto' => $texto,
+        'imagem' => base() . $filho['imagem'],
+        'abrir' => 'https://www.linkedin.com/feed/?shareActive=true&text=' . rawurlencode($texto),
+        'editar' => base() . '/painel/post/' . $post['id'],
+        'tela' => base() . '/painel/post/' . $post['id'] . '/linkedin',
+        'termos' => base() . url_legal('pt', 'termos'),
+        'privacidade' => base() . url_legal('pt', 'privacidade'),
+    ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
 }
 
 $eu = usuario() ?? ir('/painel/entrar');

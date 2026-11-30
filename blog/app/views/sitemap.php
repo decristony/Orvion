@@ -10,6 +10,12 @@ foreach ($posts as $p) {
 foreach (array_unique(array_column($posts, 'lang')) as $l) {
     echo '<url><loc>', e(cfg('url') . "/$l/"), "</loc></url>\n";
 }
+require_once RAIZ . '/app/textos_pc.php';
+foreach (array_unique(array_column($posts, 'lang')) as $l) {
+    foreach (array_keys(LEGAL_SLUGS[$l]) as $doc) {
+        echo '<url><loc>', e(cfg('url') . url_legal($l, $doc)), "</loc></url>\n";
+    }
+}
 foreach ($posts as $p) {
     echo '<url><loc>', e(cfg('url') . url_post($p)), '</loc><lastmod>', local($p['atualizado_em'])->format('Y-m-d'), '</lastmod>';
     if (count($grupos[$p['chave']]) > 1) {

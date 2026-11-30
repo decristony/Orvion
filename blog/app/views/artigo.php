@@ -1,6 +1,5 @@
 <?php
 require_once RAIZ . '/app/pecas.php';
-require_once RAIZ . '/app/linkedin_conteudo.php';
 $url = url_post($post);
 $titulo_pagina = ($post['seo_titulo'] ?: $post['titulo']) . ' | ORVION';
 $descricao = $post['resumo'];
@@ -42,12 +41,8 @@ $relacionados = array_slice($relacionados, 0, 3);
 $proximo = q('SELECT * FROM posts WHERE lang = ? AND ' . NO_AR . ' AND publicado_em < ? ORDER BY publicado_em DESC LIMIT 1',
     [$lang, agora(), $publicado])->fetch();
 $endereco = cfg('url') . $url;
-// abre a publicação do LinkedIn já com o texto isca (endereço não documentado pelo LinkedIn);
-// sem texto salvo, usa o compartilhamento oficial, que leva só o link
-$isca = q('SELECT texto FROM linkedin WHERE post_id = ?', [$post['id']])->fetchColumn();
-$compartilhar_linkedin = $isca
-    ? 'https://www.linkedin.com/feed/?shareActive=true&text=' . rawurlencode(li_mostrar($isca, $post))
-    : 'https://www.linkedin.com/sharing/share-offsite/?url=' . rawurlencode($endereco);
+// leitores usam o compartilhamento oficial (só o link); o cartão e o texto isca são do editor logado
+$compartilhar_linkedin = 'https://www.linkedin.com/sharing/share-offsite/?url=' . rawurlencode($endereco);
 $classe_pagina = 'pagina-artigo';
 require __DIR__ . '/topo.php';
 ?>
@@ -72,7 +67,7 @@ require __DIR__ . '/topo.php';
     <div><strong><?= e(t($lang, 'equipe')) ?></strong><?= e(data_curta($publicado, $lang)) ?> · <?= minutos($post['html']) ?> <?= e(t($lang, 'min')) ?></div>
     <span class="enviar">
       <a href="https://wa.me/?text=<?= rawurlencode($post['titulo'] . ' ' . $endereco) ?>" target="_blank" rel="noopener">WhatsApp</a>
-      <a href="<?= e($compartilhar_linkedin) ?>" target="_blank" rel="noopener">LinkedIn</a>
+      <a href="<?= e($compartilhar_linkedin) ?>" data-li target="_blank" rel="noopener">LinkedIn</a>
       <button type="button" data-copiar="<?= e($endereco) ?>" data-ok="<?= e(t($lang, 'copiado')) ?>"><?= e(t($lang, 'copiar')) ?></button>
     </span>
   </div>
@@ -94,12 +89,12 @@ require __DIR__ . '/topo.php';
     <?= anuncio('lateral-esquerda', $lang) ?>
   </div>
 
-  <article class="texto">
+  <article class="texto"<?= $previa ? '' : ' data-post="' . (int) $post['id'] . '"' ?>>
     <?= $html ?>
     <div class="compartilhar">
       <span><?= e(t($lang, 'compartilhar')) ?></span>
       <a href="https://wa.me/?text=<?= rawurlencode($post['titulo'] . ' ' . $endereco) ?>" target="_blank" rel="noopener">WhatsApp</a>
-      <a href="<?= e($compartilhar_linkedin) ?>" target="_blank" rel="noopener">LinkedIn</a>
+      <a href="<?= e($compartilhar_linkedin) ?>" data-li target="_blank" rel="noopener">LinkedIn</a>
       <a href="https://www.facebook.com/sharer/sharer.php?u=<?= rawurlencode($endereco) ?>" target="_blank" rel="noopener">Facebook</a>
       <button data-copiar="<?= e($endereco) ?>" data-ok="<?= e(t($lang, 'copiado')) ?>"><?= e(t($lang, 'copiar')) ?></button>
     </div>

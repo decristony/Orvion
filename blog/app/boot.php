@@ -98,7 +98,7 @@ function db(): PDO
     ]);
     $pdo->exec('PRAGMA busy_timeout = 5000');
     $pdo->exec('PRAGMA foreign_keys = ON');
-    if ($novo || !$pdo->query("SELECT 1 FROM sqlite_master WHERE name = 'assinantes'")->fetch()) {
+    if ($novo || !$pdo->query("SELECT 1 FROM sqlite_master WHERE name = 'aceites'")->fetch()) {
         $pdo->exec('PRAGMA journal_mode = WAL');
         $pdo->exec(file_get_contents(__DIR__ . '/esquema.sql'));
     }

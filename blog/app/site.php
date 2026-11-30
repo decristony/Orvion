@@ -5,6 +5,8 @@ header('X-Content-Type-Options: nosniff');
 header('X-Frame-Options: SAMEORIGIN');
 header('Referrer-Policy: strict-origin-when-cross-origin');
 
+require_once __DIR__ . '/textos_pc.php';
+
 const POR_PAGINA = 12;
 
 // lista de e-mail: guarda o endereço com a data do consentimento (o envio é feito fora daqui)
@@ -114,6 +116,8 @@ if (count($partes) === 1) {
         'vazio' => t($lang, 'nada'), 'indexar' => (bool) $posts,
         'canonical' => url_categoria($cat, $lang) . ($pagina > 1 ? "?p=$pagina" : ''),
         'pagina' => $pagina, 'tem_mais' => count($posts) > POR_PAGINA, 'base' => url_categoria($cat, $lang), 'busca' => '', 'cat' => $cat]);
+} elseif (count($partes) === 2 && ($doc = array_search($partes[1], LEGAL_SLUGS[$lang] ?? [], true))) {
+    view('legal', ['lang' => $lang, 'doc' => $doc]);
 } elseif (count($partes) === 2) {
     $post = achar_post($lang, $partes[1]);
     // link com o endereço do original em português: leva à tradução, ou ao original se ainda não houver

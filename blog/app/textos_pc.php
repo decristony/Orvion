@@ -50,5 +50,16 @@ function tp(string $lang, string $chave): string
 const CONTATO_EMAIL = 'weborvion@gmail.com';
 const REDE_INSTAGRAM = 'https://www.instagram.com/orvionweb/';
 const REDE_LINKEDIN = 'https://www.linkedin.com/company/orvion-web/';
-const PAGINA_PRIVACIDADE = 'https://orvionweb.com/politica-de-privacidade/';
-const PAGINA_TERMOS = 'https://orvionweb.com/termos-de-uso/';
+
+// Páginas legais da própria revista. A versão fica registrada no aceite do editor.
+const LEGAL_VERSAO = '2026-11-30';
+const LEGAL_SLUGS = [
+    'pt' => ['termos' => 'termos-de-uso', 'privacidade' => 'politica-de-privacidade'],
+    'en' => ['termos' => 'terms-of-use', 'privacidade' => 'privacy-policy'],
+    'es' => ['termos' => 'terminos-de-uso', 'privacidade' => 'politica-de-privacidad'],
+];
+
+function url_legal(string $lang, string $doc): string
+{
+    return "/$lang/" . LEGAL_SLUGS[$lang][$doc] . '/';
+}

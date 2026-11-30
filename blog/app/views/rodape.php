@@ -12,8 +12,10 @@
     <nav>
       <?php foreach (array_keys(CATEGORIAS) as $c): ?><a href="<?= e(url_categoria($c, $lang)) ?>"><?= e(categoria_nome($c, $lang)) ?></a><?php endforeach ?>
       <a href="https://orvionweb.com/">orvionweb.com</a>
+      <a href="<?= e(url_legal($lang, 'privacidade')) ?>"><?= e(tp($lang, 'privacidade')) ?></a>
+      <a href="<?= e(url_legal($lang, 'termos')) ?>"><?= e(tp($lang, 'termos')) ?></a>
     </nav>
-    <small>© <?= date('Y') ?> Orvion Web</small>
+    <small><a class="acesso" href="/painel" rel="nofollow" tabindex="-1">© <?= date('Y') ?></a> Orvion Web</small>
   </div>
 </footer>
 <footer class="so-pc rodape-pc">
@@ -32,8 +34,8 @@
     <div><h2><?= e(tp($lang, 'empresa')) ?></h2><ul>
       <li><a href="https://orvionweb.com/"><?= e(tp($lang, 'sobre')) ?></a></li>
       <li><a href="<?= e(WHATSAPP) ?>" target="_blank" rel="noopener" data-cta="anuncie"><?= e(tp($lang, 'anuncie')) ?></a></li>
-      <li><a href="<?= e(PAGINA_PRIVACIDADE) ?>"><?= e(tp($lang, 'privacidade')) ?></a></li>
-      <li><a href="<?= e(PAGINA_TERMOS) ?>"><?= e(tp($lang, 'termos')) ?></a></li>
+      <li><a href="<?= e(url_legal($lang, 'privacidade')) ?>"><?= e(tp($lang, 'privacidade')) ?></a></li>
+      <li><a href="<?= e(url_legal($lang, 'termos')) ?>"><?= e(tp($lang, 'termos')) ?></a></li>
     </ul></div>
     <div><h2><?= e(tp($lang, 'fale')) ?></h2><ul>
       <li><a href="mailto:<?= e(CONTATO_EMAIL) ?>"><?= icone('email') ?><?= e(CONTATO_EMAIL) ?></a></li>
@@ -41,7 +43,7 @@
       <li><a href="https://orvionweb.com/"><?= icone('globo') ?>orvionweb.com</a></li>
     </ul></div>
   </div>
-  <p class="fim">© <?= date('Y') ?> Orvion Web. <?= e(tp($lang, 'direitos')) ?></p>
+  <p class="fim"><a class="acesso" href="/painel" rel="nofollow" tabindex="-1">© <?= date('Y') ?></a> Orvion Web. <?= e(tp($lang, 'direitos')) ?></p>
 </footer>
 <?php if (($classe_pagina ?? '') !== 'pagina-artigo'): $aba = $aba ?? ''; ?>
 <nav class="so-movel barra-baixo" aria-label="<?= e(t($lang, 'menu')) ?>">

@@ -100,7 +100,7 @@ $com_posts = categorias_com_posts($lang);
         <button class="pc-botao"><?= e(tp($lang, 'news_botao')) ?> <?= icone('seta') ?></button>
       </div>
       <label><input type="checkbox" name="aceite" value="1" required> <?= e(tp($lang, 'news_aceite')) ?>
-        <a href="<?= e(PAGINA_PRIVACIDADE) ?>" target="_blank" rel="noopener"><?= e(tp($lang, 'privacidade')) ?></a></label>
+        <a href="<?= e(url_legal($lang, 'privacidade')) ?>" target="_blank" rel="noopener"><?= e(tp($lang, 'privacidade')) ?></a></label>
       <p class="resposta" role="status" data-ok="<?= e(tp($lang, 'news_ok')) ?>" data-erro="<?= e(tp($lang, 'news_erro')) ?>"></p>
     </form>
   </section>

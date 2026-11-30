@@ -97,6 +97,102 @@
     if (certo) form.querySelector('input[type=email]').value = '';
   });
 
+  // editor logado lendo um artigo: atalho para editar e o post do LinkedIn (texto isca + cartão)
+  const artigo = um('.texto[data-post]');
+  let editor = false;
+  try { editor = localStorage.getItem('orv_editor') === '1'; } catch { /* modo privado */ }
+  let postEditor = null;      // preenchido quando o painel confirma o login
+  if (editor && artigo) {
+    fetch(`${base}/painel/compartilhar?id=${artigo.dataset.post}`, { cache: 'no-store' })
+      .then(r => r.ok ? r.json().then(montarEditor) : r.status === 401 && sessaoVencida())
+      .catch(() => {});
+  }
+
+  // avisa o editor antes que ele compartilhe sem o cartão achando que está logado
+  function sessaoVencida() {
+    const barra = document.createElement('div');
+    barra.className = 'barra-editor';
+    const entrar = document.createElement('a');
+    entrar.href = `${base}/painel/entrar`;
+    entrar.textContent = 'Sessão vencida: entrar de novo';
+    barra.append(entrar);
+    document.body.append(barra);
+  }
+
+  function montarEditor(d) {
+    const el = (tag, classe, texto) => { const n = document.createElement(tag); if (classe) n.className = classe; if (texto) n.textContent = texto; return n; };
+    const botao = (classe, texto) => { const b = el('button', classe, texto); b.type = 'button'; return b; };
+
+    // o LinkedIn não aceita imagem por link: o cartão vai pela área de transferência (ou pelo menu do celular)
+    const quadro = el('dialog', 'li-dialogo');
+    const fechar = botao('li-fechar', '×');
+    fechar.setAttribute('aria-label', 'Fechar');
+    const foto = el('img');
+    foto.src = d.imagem;
+    foto.alt = '';
+    const explica = el('p', '', 'Ao abrir, a imagem já vai copiada e o texto preenchido. Dentro da publicação, aperte Ctrl+V para colar a imagem.');
+    const copiar = botao('li-principal', 'Copiar imagem e abrir o LinkedIn');
+    const menu = botao('li-principal', 'Compartilhar imagem e texto');
+    menu.hidden = true;
+    const baixar = el('a', 'li-secundario', 'Baixar imagem');
+    baixar.href = d.imagem;
+    baixar.download = '';
+    const aviso = el('p', 'li-aviso');
+    aviso.setAttribute('role', 'status');
+    const termos = el('p', 'li-termos', 'Ao continuar para o LinkedIn, você concorda com os ');
+    const legal = (href, texto) => { const a = el('a', '', texto); a.href = href; a.target = '_blank'; a.rel = 'noopener'; return a; };
+    termos.append(legal(d.termos, 'Termos de Uso'), ' e a ', legal(d.privacidade, 'Política de Privacidade'), '.');
+    quadro.append(fechar, el('h2', '', 'Post para o LinkedIn'), foto, explica, copiar, menu, baixar, aviso, termos);
+
+    let png = null;
+    const comoPng = () => png ??= fetch(d.imagem).then(r => r.blob()).then(createImageBitmap).then(b => new Promise(ok => {
+      const c = document.createElement('canvas');
+      c.width = b.width;
+      c.height = b.height;
+      c.getContext('2d').drawImage(b, 0, 0);
+      c.toBlob(ok, 'image/png');
+    }));
+    let arquivo = null;
+    const abrir = () => {
+      aviso.textContent = '';
+      quadro.showModal();
+      comoPng();
+      // celular e tablet: o menu do aparelho leva a imagem para o aplicativo do LinkedIn
+      if (matchMedia('(pointer: coarse)').matches && navigator.canShare) {
+        fetch(d.imagem).then(r => r.blob()).then(b => {
+          arquivo = new File([b], 'orvion-linkedin.jpg', { type: 'image/jpeg' });
+          if (navigator.canShare({ files: [arquivo] })) { menu.hidden = false; copiar.hidden = true; explica.hidden = true; }
+        });
+      }
+    };
+    fechar.addEventListener('click', () => quadro.close());
+    quadro.addEventListener('click', ev => { if (ev.target === quadro) quadro.close(); });
+    menu.addEventListener('click', async () => {
+      navigator.clipboard?.writeText(d.texto).catch(() => {});      // alguns apps descartam o texto: fica copiado
+      try { await navigator.share({ files: [arquivo], text: d.texto }); } catch { /* cancelado */ }
+    });
+    copiar.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.write([new ClipboardItem({ 'image/png': comoPng() })]);
+        aviso.textContent = 'Imagem copiada. Cole com Ctrl+V na publicação.';
+      } catch {
+        aviso.textContent = 'Não consegui copiar a imagem. Baixe e arraste para a publicação.';
+      }
+      window.open(d.abrir, '_blank', 'noopener');
+    });
+
+    const barra = el('div', 'barra-editor');
+    const editar = el('a', '', 'Editar matéria');
+    editar.href = d.editar;
+    const postar = botao('', 'Post para o LinkedIn');
+    postar.addEventListener('click', abrir);
+    postEditor = abrir;
+    barra.append(el('span', '', 'Editor'), editar, postar);
+    document.body.append(quadro, barra);
+    // para o editor, o botão LinkedIn do artigo abre o post com o cartão
+    document.querySelectorAll('a[data-li]').forEach(a => a.addEventListener('click', ev => { ev.preventDefault(); abrir(); }));
+  }
+
   // salvos: ficam só neste aparelho
   let salvos = ler('orv_salvos', []);
   const marcar = () => document.querySelectorAll('[data-salvar]').forEach(b =>
@@ -141,6 +237,7 @@
   });
   um('[data-compartilhar]')?.addEventListener('click', async ev => {
     const b = ev.currentTarget;
+    if (postEditor) return postEditor();      // editor: sempre o post com cartão e texto
     try {
       if (navigator.share) await navigator.share({ title: b.dataset.titulo, url: b.dataset.compartilhar });
       else { await navigator.clipboard.writeText(b.dataset.compartilhar); alert(b.dataset.ok); }

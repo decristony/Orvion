@@ -58,3 +58,8 @@ a.situacao { text-decoration: none; }
 .diagnostico li.certo { color: #6fe0ac; } .diagnostico li.falta { color: #ffd54a; }
 .diagnostico li small { display: block; color: var(--cinza); }
 .diagnostico code { overflow-wrap: anywhere; }
+
+/* aceite antes de conectar o LinkedIn */
+.aceite { align-items: flex-start; font-size: .82rem; line-height: 1.45; }
+.aceite input { flex: none; margin-top: 3px; }
+.aceite a { text-decoration: underline; }

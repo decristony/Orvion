@@ -14,7 +14,7 @@ function algoritmo_senha(): string
 function cabecalhos_painel(string $scripts = "'self'"): void
 {
     header("Content-Security-Policy: default-src 'self'; script-src $scripts; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
-        . "font-src https://fonts.gstatic.com; img-src 'self' data: https:; frame-ancestors 'none'; base-uri 'none'; form-action 'self'");
+        . "font-src https://fonts.gstatic.com; connect-src 'self'; img-src 'self' data: https:; frame-ancestors 'none'; base-uri 'none'; form-action 'self'");
     header('X-Frame-Options: DENY');
     header('Referrer-Policy: same-origin');
     header('Cache-Control: no-store');

@@ -62,6 +62,11 @@ CREATE TABLE IF NOT EXISTS linkedin_contas (
   token_cifrado TEXT NOT NULL,
   expira_em INTEGER NOT NULL
 );
+CREATE TABLE IF NOT EXISTS aceites (
+  usuario_id INTEGER NOT NULL REFERENCES usuarios(id) ON DELETE CASCADE,
+  versao TEXT NOT NULL,
+  quando TEXT NOT NULL
+);
 CREATE TABLE IF NOT EXISTS curtidas (
   post_id INTEGER NOT NULL REFERENCES posts(id) ON DELETE CASCADE,
   quem TEXT NOT NULL,
