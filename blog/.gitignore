@@ -1,0 +1,6 @@
+# conteúdo criado no servidor: nunca versionar
+uploads/*
+!uploads/.htaccess
+data/*
+!data/.htaccess
+app/config.php

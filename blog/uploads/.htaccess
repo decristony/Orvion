@@ -1,0 +1,8 @@
+# Nada aqui é executado: apenas imagens.
+Options -Indexes -ExecCGI
+<FilesMatch "(?i)\.(php|phtml|phar|php\d|cgi|pl|py|sh|html?|svg)(\.|$)">
+  Require all denied
+</FilesMatch>
+<IfModule mod_php.c>
+  php_flag engine off
+</IfModule>

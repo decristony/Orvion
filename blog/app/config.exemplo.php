@@ -1,0 +1,30 @@
+<?php
+// Padrões da revista. Para mudar algo ou guardar segredos, crie um config.php com apenas as chaves
+// alteradas, na pasta de dados do servidor (orvion-blog-dados/). Ele nunca vai para o repositório.
+return [
+    'url' => 'https://orvionweb.com/blog',   // sem barra no final; o caminho define a subpasta
+    // false enquanto estiver em teste: pede aos buscadores para não indexar.
+    'indexar' => false,
+    'fuso' => 'America/Sao_Paulo',
+    // Chave pedida em /painel/instalar para criar o primeiro editor. Gere uma longa e aleatória.
+    'chave_instalacao' => '',
+    // true apenas em desenvolvimento (mostra erros na tela).
+    'depurar' => false,
+    // Publicação no LinkedIn (veja o README). Sem esses dados, o painel oferece só a publicação manual.
+    'linkedin' => [
+        'client_id' => '',
+        'client_secret' => '',
+        'chave_cifra' => '',                  // 32+ caracteres aleatórios; protege os tokens salvos no banco
+    ],
+    'adsense' => [
+        'ativo' => false,                     // false mostra anúncios da própria Orvion nos espaços
+        'cliente' => 'ca-pub-3056386409890854',
+        'slots' => [
+            'topo' => ['slot' => '2411625975', 'formato' => 'auto'],
+            'lateral' => ['slot' => '2411625975', 'formato' => 'auto'],
+            'feed' => ['slot' => '9990908107', 'formato' => 'fluid', 'layout_key' => '-64+cd-k-7b+ol'],
+            'artigo' => ['slot' => '5041833755', 'formato' => 'fluid', 'layout' => 'in-article'],
+            'fim' => ['slot' => '2032527034', 'formato' => 'autorelaxed'],
+        ],
+    ],
+];

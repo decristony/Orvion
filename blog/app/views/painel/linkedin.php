@@ -1,0 +1,64 @@
+<?php
+$titulo = 'LinkedIn: ' . $post['titulo'];
+require __DIR__ . '/cabeca.php';
+?>
+<p class="atalhos">
+  <a href="/painel">← Posts</a>
+  <a href="/painel/post/<?= (int) $post['id'] ?>">Editar a matéria</a>
+  <?php if ($no_ar): ?><a href="<?= e(url_post($post)) ?>" target="_blank" rel="noopener">Abrir no site</a><?php endif ?>
+</p>
+<h1>Compartilhar no LinkedIn</h1>
+<?php if (!$no_ar): ?><p class="aviso erro">Esta matéria ainda não está no ar<?= $post['publicado_em'] && $post['status'] === 'publicado' ? ' (agendada para ' . e(local($post['publicado_em'])->format('d/m/Y H:i')) . ')' : '' ?>. Você pode preparar o texto; a publicação libera quando ela sair.</p><?php endif ?>
+<?php if ($r['publicado_em']): ?><p class="aviso ok">Já publicado em <?= e(local($r['publicado_em'])->format('d/m/Y H:i')) ?>.
+  <?php if ($r['urn']): ?><a href="https://www.linkedin.com/feed/update/<?= e($r['urn']) ?>/" target="_blank" rel="noopener">Ver no LinkedIn</a><?php endif ?></p><?php endif ?>
+
+<form method="post" enctype="multipart/form-data" class="editor" id="li" data-editor>
+  <?= campo_csrf() ?>
+  <button class="oculto" name="acao" value="salvar" tabindex="-1" aria-hidden="true">Salvar</button>
+  <div class="principal-col">
+    <label>Texto do post
+      <textarea name="texto" rows="18" maxlength="<?= LI_MAX ?>" data-contar><?= "\n" . e($texto) ?></textarea></label>
+    <p class="dica"><span data-contagem><?= mb_strlen($texto) ?></span> de <?= LI_MAX ?> caracteres</p>
+    <p class="botoes">
+      <button name="acao" value="modelo-isca">Gerar isca com 5 itens</button>
+      <button name="acao" value="modelo-curta">Gerar chamada curta</button>
+    </p>
+    <section class="caixa">
+      <h2>Imagem (1080 x 1350)</h2>
+      <img class="cartao-li" src="<?= e($r['imagem']) ?>" alt="Cartão do post para o LinkedIn">
+      <label>Palavra do topo (faixa vermelha)<input name="selo" value="<?= e($r['selo']) ?>" maxlength="<?= LI_SELO_MAX ?>"></label>
+      <label>Gancho na imagem<textarea name="chamada" rows="2" maxlength="<?= LI_CHAMADA_MAX ?>" required><?= e($r['chamada']) ?></textarea></label>
+      <p class="botoes"><button name="acao" value="salvar">Atualizar imagem</button>
+        <a class="botao-link" href="<?= e($r['imagem']) ?>" download>Baixar imagem</a></p>
+      <label>Trocar a foto de fundo (de preferência na vertical)<input type="file" name="foto" accept="image/jpeg,image/png,image/webp"></label>
+      <label>Ou enviar uma arte pronta (usada como está)<input type="file" name="arte" accept="image/jpeg,image/png,image/webp"></label>
+      <p class="botoes"><button name="acao" value="imagem-auto">Voltar para a capa da matéria</button></p>
+    </section>
+  </div>
+  <aside>
+    <section class="caixa">
+      <h2>Sua conta</h2>
+      <?php if (!$configurado): ?>
+        <p class="dica">A publicação direta ainda não está configurada no servidor (veja o README). Enquanto isso, use a publicação manual abaixo.</p>
+      <?php elseif ($conta): ?>
+        <p>Conectado como <strong><?= e($conta['nome']) ?></strong></p>
+        <p class="dica">Autorização válida até <?= e(local(gmdate('Y-m-d H:i:s', (int) $conta['expira_em']))->format('d/m/Y')) ?>.</p>
+        <?php if ($r['publicado_em']): ?><label class="marcar"><input type="checkbox" name="de_novo" value="1"> Publicar de novo</label><?php endif ?>
+        <button class="principal" name="acao" value="publicar" data-confirmar="Publicar agora no seu perfil do LinkedIn, visível para todos?"<?= $no_ar ? '' : ' disabled' ?>>Publicar no LinkedIn</button>
+        <button form="sair-li" class="perigo">Desconectar</button>
+      <?php else: ?>
+        <p class="dica">Entre no LinkedIn e autorize a publicação. A senha é digitada só no site do LinkedIn.</p>
+        <a class="botao-li" href="/painel/linkedin/conectar?post=<?= (int) $post['id'] ?>">Conectar LinkedIn</a>
+      <?php endif ?>
+      <button name="acao" value="salvar">Salvar rascunho</button>
+    </section>
+    <section class="caixa">
+      <h2>Publicação manual</h2>
+      <button type="button" data-copiar-texto>Copiar texto</button>
+      <a class="botao-link" href="<?= e($r['imagem']) ?>" download>Baixar imagem</a>
+      <a class="botao-link" href="https://www.linkedin.com/feed/" target="_blank" rel="noopener">Abrir o LinkedIn</a>
+    </section>
+  </aside>
+</form>
+<form method="post" action="/painel/linkedin/desconectar" id="sair-li"><?= campo_csrf() ?><input type="hidden" name="post" value="<?= (int) $post['id'] ?>"></form>
+</main></body></html>
