@@ -20,11 +20,15 @@ function srcset_foto(string $url): string
         $menor = substr($url, 0, -4) . "-w$w.jpg";
         if (!is_file(pasta_publica() . $menor)) {
             $origem = @imagecreatefromjpeg($arquivo);
-            if (!$origem || !($copia = imagescale($origem, $w, -1, IMG_BICUBIC))) {
+            if (!$origem) {
                 return '';
             }
+            // reamostragem por área: reduz sem serrilhar texto e linhas finas
+            $h = (int) round(imagesy($origem) * $w / imagesx($origem));
+            $copia = imagecreatetruecolor($w, $h);
+            imagecopyresampled($copia, $origem, 0, 0, 0, 0, $w, $h, imagesx($origem), imagesy($origem));
             imageinterlace($copia, true);
-            imagejpeg($copia, pasta_publica() . $menor, 76);
+            imagejpeg($copia, pasta_publica() . $menor, 84);
         }
         $lista[] = "$menor {$w}w";
     }

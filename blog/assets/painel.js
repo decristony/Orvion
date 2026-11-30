@@ -22,3 +22,15 @@ if (campo) {
     ev.target.textContent = 'Texto copiado';
   });
 }
+
+// publicação manual: LinkedIn com o texto da tela e a imagem baixada para anexar
+document.querySelector('[data-abrir-li]')?.addEventListener('click', ev => {
+  const texto = document.querySelector('[data-contar]').value;
+  window.open('https://www.linkedin.com/feed/?shareActive=true&text=' + encodeURIComponent(texto), '_blank', 'noopener');
+  const a = document.createElement('a');
+  a.href = ev.currentTarget.dataset.abrirLi;
+  a.download = '';
+  document.body.append(a);
+  a.click();
+  a.remove();
+});

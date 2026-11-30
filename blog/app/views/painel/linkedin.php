@@ -65,9 +65,10 @@ require __DIR__ . '/cabeca.php';
     <?php endif ?>
     <section class="caixa">
       <h2>Publicação manual</h2>
+      <p class="dica">Abre o LinkedIn já com o texto acima e baixa a imagem. Depois é só arrastar a imagem para a publicação.</p>
+      <button type="button" class="botao-li" data-abrir-li="<?= e($r['imagem']) ?>">Abrir no LinkedIn com o texto</button>
       <button type="button" data-copiar-texto>Copiar texto</button>
       <a class="botao-link" href="<?= e($r['imagem']) ?>" download>Baixar imagem</a>
-      <a class="botao-link" href="https://www.linkedin.com/feed/" target="_blank" rel="noopener">Abrir o LinkedIn</a>
     </section>
   </aside>
 </form>

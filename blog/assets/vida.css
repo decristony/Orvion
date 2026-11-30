@@ -29,8 +29,10 @@
 .faixa-ad .ad-texto { padding: 28px 34px; gap: 16px; background: none; }
 .faixa-ad { background: radial-gradient(90% 130% at 100% 0%, rgba(10,82,214,.55), transparent 60%), #050814; }
 .faixa-ad .ad-texto strong { font-size: 1.7rem; max-width: 20ch; }
-.ad-pontos { list-style: none; display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; }
-.criativo .ad-pontos li { margin: 0; padding: 7px 12px; border: 1px solid rgba(255,255,255,.16); border-radius: 8px; background: rgba(255,255,255,.04); font-size: .74rem; line-height: 1.3; color: #dbe3f5; }
+/* .criativo na frente: dentro do artigo, as listas do texto têm recuo próprio */
+.criativo ul.ad-pontos { list-style: none; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; margin: 0; padding: 0; }
+.criativo ul.ad-pontos li { display: flex; align-items: center; gap: 10px; margin: 0; font-size: .84rem; line-height: 1.35; color: #dbe3f5; text-align: left; }
+.criativo ul.ad-pontos li::before { content: ""; width: 10px; height: 10px; flex: none; border-radius: 50%; border: 3px solid #01b3ef; border-right-color: #4f7dff; }
 .ad-linha { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 26px; }
 .faixa-ad .ad-preco b { font-size: 2.4rem; }
 
@@ -49,7 +51,6 @@
 /* dentro do artigo e no fim dele a coluna é mais estreita */
 .texto .faixa-ad, .pagina-artigo .papel .faixa-ad { grid-template-columns: minmax(0, 250px) minmax(0, 1fr); }
 .texto .ad-vitrine, .pagina-artigo .papel .ad-vitrine { display: none; }
-.texto .ad-pontos { gap: 6px; }
 .texto .faixa-ad .ad-texto { padding: 20px 24px; gap: 10px; }
 .texto .faixa-ad .ad-texto strong { font-size: 1.15rem; }
 .texto .faixa-ad .ad-preco b { font-size: 1.8rem; }

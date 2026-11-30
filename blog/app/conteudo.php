@@ -160,7 +160,7 @@ function guardar_imagem(array $arquivo, string $base): string
     $nome = trim(preg_replace('/[^a-z0-9-]+/', '-', strtolower($base)), '-') ?: 'imagem';
     $url = $pasta . '/' . substr($nome, 0, 60) . '-' . bin2hex(random_bytes(4)) . '.jpg';
     imageinterlace($destino, true);
-    if (!imagejpeg($destino, pasta_publica() . $url, 82)) {
+    if (!imagejpeg($destino, pasta_publica() . $url, 89)) {
         throw new RuntimeException('Não consegui salvar a imagem.');
     }
     return $url;
