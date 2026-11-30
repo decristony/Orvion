@@ -5,7 +5,7 @@ declare(strict_types=1);
 const TEXTOS_PC = [
     'pt' => [
         'slogan' => 'Tecnologia, negócios e conhecimento aplicado.', 'busca' => 'Buscar guias, tutoriais, comparativos...', 'mais_menu' => 'Mais',
-        'ultimos' => 'Últimos artigos', 'ver_todos' => 'Ver todos', 'mais_lidas' => 'Mais lidas', 'recomendados' => 'Para você',
+        'ultimos' => 'Últimos artigos', 'perguntas' => 'Perguntas que a revista responde', 'assunto' => 'Explore por assunto', 'artigo_um' => 'artigo', 'artigo_varios' => 'artigos', 'ver_todos' => 'Ver todos', 'mais_lidas' => 'Mais lidas', 'recomendados' => 'Para você',
         'guias' => 'Guias em destaque', 'todos_filtro' => 'Todos', 'dica' => 'Dica do dia', 'ver_dica' => 'Ver dica',
         'faixa' => [['noticia', 'Artigos novos', 'toda semana'], ['tutorial', 'Passo a passo', 'com exemplos práticos'], ['estrela', 'Fontes citadas', 'para você conferir'], ['pessoa', 'Feito para', 'pequenas empresas']],
         'news_titulo' => 'Entre na lista da revista', 'news_texto' => 'Deixe seu e-mail para receber nossos destaques. Sem spam e você pode sair quando quiser.',
@@ -17,7 +17,7 @@ const TEXTOS_PC = [
     ],
     'en' => [
         'slogan' => 'Technology, business and applied knowledge.', 'busca' => 'Search guides, tutorials, comparisons...', 'mais_menu' => 'More',
-        'ultimos' => 'Latest articles', 'ver_todos' => 'See all', 'mais_lidas' => 'Most read', 'recomendados' => 'For you',
+        'ultimos' => 'Latest articles', 'perguntas' => 'Questions the magazine answers', 'assunto' => 'Explore by topic', 'artigo_um' => 'article', 'artigo_varios' => 'articles', 'ver_todos' => 'See all', 'mais_lidas' => 'Most read', 'recomendados' => 'For you',
         'guias' => 'Featured guides', 'todos_filtro' => 'All', 'dica' => 'Tip of the day', 'ver_dica' => 'See the tip',
         'faixa' => [['noticia', 'New articles', 'every week'], ['tutorial', 'Step by step', 'with practical examples'], ['estrela', 'Sources cited', 'so you can check'], ['pessoa', 'Made for', 'small businesses']],
         'news_titulo' => 'Join the magazine list', 'news_texto' => 'Leave your email to get our highlights. No spam, leave whenever you want.',
@@ -29,7 +29,7 @@ const TEXTOS_PC = [
     ],
     'es' => [
         'slogan' => 'Tecnología, negocios y conocimiento aplicado.', 'busca' => 'Buscar guías, tutoriales, comparativas...', 'mais_menu' => 'Más',
-        'ultimos' => 'Últimos artículos', 'ver_todos' => 'Ver todos', 'mais_lidas' => 'Lo más leído', 'recomendados' => 'Para ti',
+        'ultimos' => 'Últimos artículos', 'perguntas' => 'Preguntas que responde la revista', 'assunto' => 'Explora por tema', 'artigo_um' => 'artículo', 'artigo_varios' => 'artículos', 'ver_todos' => 'Ver todos', 'mais_lidas' => 'Lo más leído', 'recomendados' => 'Para ti',
         'guias' => 'Guías destacadas', 'todos_filtro' => 'Todos', 'dica' => 'Consejo del día', 'ver_dica' => 'Ver consejo',
         'faixa' => [['noticia', 'Artículos nuevos', 'cada semana'], ['tutorial', 'Paso a paso', 'con ejemplos prácticos'], ['estrela', 'Fuentes citadas', 'para que compruebes'], ['pessoa', 'Hecho para', 'pequeñas empresas']],
         'news_titulo' => 'Únete a la lista de la revista', 'news_texto' => 'Deja tu correo para recibir lo destacado. Sin spam y puedes salir cuando quieras.',

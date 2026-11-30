@@ -30,6 +30,54 @@ function caixa_mais_lidas(string $lang): string
         . '<a class="pc-link" href="/' . $lang . '/todos/">' . e(tp($lang, 'ver_todos')) . ' ' . icone('seta') . '</a></section>';
 }
 
+const ICONE_CATEGORIA = ['ia-para-negocios' => 'lampada', 'marketing-digital' => 'conversa', 'vendas-online' => 'estrela',
+    'sites' => 'globo', 'seo' => 'busca', 'performance' => 'relogio', 'novidades' => 'noticia'];
+
+/** Uma pergunta por matéria, tirada dos próprios subtítulos. */
+function perguntas_das_materias(array $posts, int $limite = 4): array
+{
+    $saida = [];
+    foreach ($posts as $p) {
+        if (!preg_match_all('~<h2[^>]*>(.*?)</h2>~s', $p['html'], $m)) {
+            continue;
+        }
+        foreach ($m[1] as $titulo) {
+            $texto = trim(html_entity_decode(strip_tags($titulo), ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+            if (str_ends_with($texto, '?') && mb_strlen($texto) <= 78) {
+                $saida[] = [$p, $texto];
+                break;
+            }
+        }
+        if (count($saida) >= $limite) {
+            break;
+        }
+    }
+    return $saida;
+}
+
+/** Bloco leve (texto e ícones) que fecha a coluna ao lado das mais lidas. */
+function respiro_pc(string $lang, array $posts): string
+{
+    $html = '<div class="pc-respiro">';
+    $perguntas = perguntas_das_materias($posts);
+    if ($perguntas) {
+        $html .= '<h3>' . e(tp($lang, 'perguntas')) . '</h3><div class="pc-perguntas">';
+        foreach ($perguntas as [$p, $texto]) {
+            $html .= '<a href="' . e(url_post($p)) . '"><span class="assunto">' . e(categoria_nome($p['categoria'], $lang)) . '</span>'
+                . '<strong>' . e($texto) . '</strong>' . icone('seta') . '</a>';
+        }
+        $html .= '</div>';
+    }
+    $totais = q('SELECT categoria, COUNT(*) FROM posts WHERE lang = ? AND ' . NO_AR . ' GROUP BY categoria', [$lang, agora()])->fetchAll(PDO::FETCH_KEY_PAIR);
+    $html .= '<h3>' . e(tp($lang, 'assunto')) . '</h3><div class="pc-temas">';
+    foreach (categorias_com_posts($lang) as $c) {
+        $n = (int) ($totais[$c] ?? 0);
+        $html .= '<a href="' . e(url_categoria($c, $lang)) . '"><i>' . icone(ICONE_CATEGORIA[$c] ?? 'noticia') . '</i><span><strong>' . e(categoria_nome($c, $lang)) . '</strong>'
+            . '<small>' . $n . ' ' . e(tp($lang, $n === 1 ? 'artigo_um' : 'artigo_varios')) . '</small></span></a>';
+    }
+    return $html . '</div></div>';
+}
+
 function titulo_secao(string $titulo, string $url, string $lang): string
 {
     return '<div class="pc-titulo"><h2>' . e($titulo) . '</h2><a class="pc-link" href="' . e($url) . '">' . e(tp($lang, 'ver_todos')) . ' ' . icone('seta') . '</a></div>';

@@ -1,7 +1,8 @@
 <?php
 declare(strict_types=1);
 
-// Carga inicial: copia as matérias que vêm no pacote para um banco ainda vazio.
+// Matérias que vêm no pacote. Entram as que ainda não existem (idioma + endereço);
+// o que já está no servidor, inclusive ajustes de editores, nunca é sobrescrito.
 function semear(PDO $pdo): void
 {
     $origem = __DIR__ . '/../semente';
@@ -18,12 +19,24 @@ function semear(PDO $pdo): void
             copy($arquivo, $destino);
         }
     }
+    $filhos = array_column($dados['linkedin'], null, 'post_id');
+    $inserir = function (string $tabela, array $linha) use ($pdo): bool {
+        $colunas = array_keys($linha);
+        $s = $pdo->prepare("INSERT OR IGNORE INTO $tabela (" . implode(',', $colunas) . ') VALUES (' . implode(',', array_fill(0, count($colunas), '?')) . ')');
+        $s->execute(array_values($linha));
+        return $s->rowCount() === 1;
+    };
+    $existe = $pdo->prepare('SELECT 1 FROM posts WHERE lang = ? AND (slug = ? OR chave = ?)');
     $pdo->beginTransaction();
-    foreach (['posts', 'linkedin'] as $tabela) {
-        foreach ($dados[$tabela] as $linha) {
-            $colunas = array_keys($linha);
-            $pdo->prepare("INSERT OR IGNORE INTO $tabela (" . implode(',', $colunas) . ') VALUES (' . implode(',', array_fill(0, count($colunas), '?')) . ')')
-                ->execute(array_values($linha));
+    foreach ($dados['posts'] as $post) {
+        $existe->execute([$post['lang'], $post['slug'], $post['chave']]);
+        if ($existe->fetch()) {
+            continue;
+        }
+        $antigo = $post['id'];
+        unset($post['id']);                      // o servidor numera do jeito dele
+        if ($inserir('posts', $post) && isset($filhos[$antigo])) {
+            $inserir('linkedin', ['post_id' => (int) $pdo->lastInsertId()] + $filhos[$antigo]);
         }
     }
     $pdo->commit();

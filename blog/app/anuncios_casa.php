@@ -6,6 +6,14 @@ declare(strict_types=1);
 
 const PRECO_SITE = 'R$ 750';
 
+// o que a oferta entrega, em três etiquetas
+const PONTOS = [
+    'novo' => ['pt' => ['Feito para o celular', 'Contato no WhatsApp', 'Preparado para o Google'], 'en' => ['Built for mobile', 'WhatsApp contact', 'Ready for Google'], 'es' => ['Hecho para el móvil', 'Contacto por WhatsApp', 'Listo para Google']],
+    'redesign' => ['pt' => ['Rápido no celular', 'Contato à vista', 'Visual atual'], 'en' => ['Fast on mobile', 'Contact in sight', 'Fresh look'], 'es' => ['Rápido en el móvil', 'Contacto a la vista', 'Diseño actual']],
+    'marca' => ['pt' => ['Com a sua identidade', 'Texto organizado', 'Computador e celular'], 'en' => ['Your identity', 'Clear content', 'Desktop and mobile'], 'es' => ['Con tu identidad', 'Texto ordenado', 'Ordenador y móvil']],
+];
+const OUTROS_PROJETOS = ['pt' => 'Mais projetos nossos', 'en' => 'More of our projects', 'es' => 'Más proyectos nuestros'];
+
 const CAMPANHAS = [
     'novo' => [
         'pt' => ['selo' => 'Site novo', 'titulo' => 'Seu cliente procura no Google. Ele encontra você?', 'preco' => 'a partir de', 'botao' => 'Faça seu orçamento', 'zap' => 'Olá, vim pela revista e quero um orçamento de site.'],
@@ -45,7 +53,8 @@ function criativo_casa(string $posicao, string $lang, int $semente): string
         'fim' => [2, 1], 'trilho-esquerdo' => [0, 4], 'trilho-direito' => [1, 2]];
     [$c, $m] = $ordem[$posicao] ?? [0, 0];
     $chaves = array_keys(CAMPANHAS);
-    $t = CAMPANHAS[$chaves[($c + $semente) % count($chaves)]][$lang];
+    $campanha = $chaves[($c + $semente) % count($chaves)];
+    $t = CAMPANHAS[$campanha][$lang];
     $negocios = array_keys(MOTIONS);
     $n = $negocios[($m + $semente) % count($negocios)];
     [$nome, $segmento] = MOTIONS[$n];
@@ -54,10 +63,26 @@ function criativo_casa(string $posicao, string $lang, int $semente): string
     $v = '?v=' . (int) @filemtime(pasta_publica() . "/assets/ads/m-$n.mp4");
     $preco = $t['preco'] ? '<span class="ad-preco">' . e($t['preco']) . ' <b>' . PRECO_SITE . '</b></span>' : '';
     $vertical = str_starts_with($posicao, 'lateral') || str_starts_with($posicao, 'trilho');
-    return '<div class="criativo ' . ($vertical ? 'vertical' : 'faixa-ad') . '">'
-        . '<a class="ad-midia" data-video="/assets/ads/m-' . $n . '.mp4' . $v . '" href="' . e($link) . '" target="_blank" rel="noopener sponsored" tabindex="-1" aria-hidden="true" data-cta="' . e($posicao) . '">'
-        . '<img src="/assets/ads/m-' . $n . '.jpg' . $v . '" alt="" width="600" height="750" loading="lazy" decoding="async"></a>'
-        . '<div class="ad-texto"><span class="ad-selo">' . e($t['selo']) . '</span><strong>' . e($t['titulo']) . '</strong>' . $preco
-        . '<a class="ad-botao" href="' . e($link) . '" target="_blank" rel="noopener sponsored" data-cta="' . e($posicao) . '">' . e($t['botao']) . ' ' . icone('seta') . '</a>'
-        . '<span class="ad-projeto">' . e(ROTULO_PROJETO[$lang]) . ' <em>' . e($nome) . ', ' . e($segmento[$lang]) . '</em></span></div></div>';
+    $midia = '<a class="ad-midia" data-video="/assets/ads/m-' . $n . '.mp4' . $v . '" href="' . e($link) . '" target="_blank" rel="noopener sponsored" tabindex="-1" aria-hidden="true" data-cta="' . e($posicao) . '">'
+        . '<img src="/assets/ads/m-' . $n . '.jpg' . $v . '" alt="" width="600" height="750" loading="lazy" decoding="async"></a>';
+    $botao = '<a class="ad-botao" href="' . e($link) . '" target="_blank" rel="noopener sponsored" data-cta="' . e($posicao) . '">' . e($t['botao']) . ' ' . icone('seta') . '</a>';
+    $projeto = '<span class="ad-projeto">' . e(ROTULO_PROJETO[$lang]) . ' <em>' . e($nome) . ', ' . e($segmento[$lang]) . '</em></span>';
+    $selo = '<span class="ad-selo">' . e($t['selo']) . '</span><strong>' . e($t['titulo']) . '</strong>';
+
+    if ($vertical) {
+        return '<div class="criativo vertical">' . $midia . '<div class="ad-texto">' . $selo . $preco . $botao . $projeto . '</div></div>';
+    }
+    $pontos = '';
+    foreach (PONTOS[$campanha][$lang] as $ponto) {
+        $pontos .= '<li>' . e($ponto) . '</li>';
+    }
+    // leque com três outros projetos, em ordem a partir do que está no vídeo
+    $leque = '';
+    for ($i = 1; $i <= 3; $i++) {
+        $outro = $negocios[($m + $semente + $i) % count($negocios)];
+        $leque .= '<img src="/assets/ads/m-' . $outro . '.jpg?v=' . (int) @filemtime(pasta_publica() . "/assets/ads/m-$outro.jpg") . '" alt="" width="600" height="750" loading="lazy" decoding="async">';
+    }
+    return '<div class="criativo faixa-ad">' . $midia
+        . '<div class="ad-texto">' . $selo . '<ul class="ad-pontos">' . $pontos . '</ul><div class="ad-linha">' . $preco . $botao . '</div>' . $projeto . '</div>'
+        . '<div class="ad-vitrine" aria-hidden="true"><div class="ad-leque">' . $leque . '</div><span>' . e(OUTROS_PROJETOS[$lang]) . '</span></div></div>';
 }

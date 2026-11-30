@@ -25,7 +25,8 @@ if (PHP_SAPI === 'cli-server' && $caminho !== '/' && !str_ends_with($caminho, '.
 define('PUBLICO', __DIR__);
 // "app" fica dentro da pasta no servidor (/blog/app) e ao lado dela no projeto.
 require is_dir(__DIR__ . '/app') ? __DIR__ . '/app/boot.php' : __DIR__ . '/../app/boot.php';
-if (!cfg('indexar')) {
+$primeiro = explode('/', trim($caminho, '/'))[0];
+if (in_array($primeiro, ['painel', 'api'], true) || (isset(IDIOMAS[$primeiro]) && !indexavel($primeiro))) {
     header('X-Robots-Tag: noindex');
 }
 ob_start(fn(string $saida) => str_contains(substr(ltrim($saida), 0, 20), '<!doctype html') ? com_base($saida) : $saida);

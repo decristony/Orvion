@@ -49,6 +49,11 @@ $com_posts = categorias_com_posts($lang);
     <section>
       <?= titulo_secao(tp($lang, 'ultimos'), "/$lang/todos/", $lang) ?>
       <div class="pc-grade"><?php foreach ($ultimos as $p) echo cartao_pc($p); ?></div>
+      <?php
+      // perguntas de matérias que não estão no topo da página
+      $ja = array_column(array_merge($slides, $laterais, $ultimos), 'id');
+      echo respiro_pc($lang, array_values(array_filter($posts, fn($p) => !in_array($p['id'], $ja, true))));
+      ?>
     </section>
     <div class="pc-lado">
       <?= caixa_mais_lidas($lang) ?>

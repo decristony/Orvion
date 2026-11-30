@@ -71,6 +71,13 @@ function com_base(string $html): string
     return str_replace('<html ', '<html data-base="' . e($base) . '" ', $html);
 }
 
+/** O idioma pode ser indexado pelos buscadores? */
+function indexavel(string $lang): bool
+{
+    $v = cfg('indexar');
+    return $v === true || (is_array($v) && in_array($lang, $v, true));
+}
+
 /** Pasta pública: public/ no projeto, ou a própria pasta /blog no servidor. */
 function pasta_publica(): string
 {
@@ -102,9 +109,16 @@ function db(): PDO
             $pdo->exec("ALTER TABLE linkedin ADD COLUMN $coluna NOT NULL DEFAULT $padrao");
         }
     }
-    if (is_file(__DIR__ . '/../semente/dados.json') && !$pdo->query('SELECT 1 FROM posts LIMIT 1')->fetch()) {
-        require __DIR__ . '/semear.php';
-        semear($pdo);
+    // pacote novo (arquivo mudou): traz as matérias que faltam
+    $pacote = __DIR__ . '/../semente/dados.json';
+    if (is_file($pacote)) {
+        $marca = pasta_dados() . '/semente.versao';
+        $versao = md5_file($pacote);
+        if (!is_file($marca) || file_get_contents($marca) !== $versao) {
+            require __DIR__ . '/semear.php';
+            semear($pdo);
+            file_put_contents($marca, $versao, LOCK_EX);
+        }
     }
     return $pdo;
 }

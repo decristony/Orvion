@@ -3,8 +3,8 @@
 // alteradas, na pasta de dados do servidor (orvion-blog-dados/). Ele nunca vai para o repositório.
 return [
     'url' => 'https://orvionweb.com/blog',   // sem barra no final; o caminho define a subpasta
-    // false enquanto estiver em teste: pede aos buscadores para não indexar.
-    'indexar' => false,
+    // Idiomas que os buscadores podem indexar: true (todos), false (nenhum) ou uma lista.
+    'indexar' => true,
     'fuso' => 'America/Sao_Paulo',
     // Chave pedida em /painel/instalar para criar o primeiro editor. Gere uma longa e aleatória.
     'chave_instalacao' => '',

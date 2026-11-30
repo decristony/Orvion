@@ -3,7 +3,7 @@ require_once RAIZ . '/app/pecas.php';
 /** @var string $lang  $titulo_pagina, $descricao, $canonical, $hreflang, $og_imagem, $indexar, $jsonld */
 $hreflang ??= [];
 $indexar ??= true;
-$indexar = $indexar && cfg('indexar');
+$indexar = $indexar && indexavel($lang);
 $ads = cfg('adsense', []);
 $nomes_nav = array_slice(array_keys(CATEGORIAS), 0, 6);
 ?><!doctype html>

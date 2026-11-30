@@ -115,7 +115,15 @@ if (count($partes) === 1) {
         'canonical' => url_categoria($cat, $lang) . ($pagina > 1 ? "?p=$pagina" : ''),
         'pagina' => $pagina, 'tem_mais' => count($posts) > POR_PAGINA, 'base' => url_categoria($cat, $lang), 'busca' => '', 'cat' => $cat]);
 } elseif (count($partes) === 2) {
-    $post = achar_post($lang, $partes[1]) ?? nao_encontrado($lang);
+    $post = achar_post($lang, $partes[1]);
+    // link com o endereço do original em português: leva à tradução, ou ao original se ainda não houver
+    if (!$post && $lang !== 'pt') {
+        $versoes = traducoes($partes[1]);
+        if (isset($versoes[$lang]) || isset($versoes['pt'])) {
+            ir($versoes[$lang] ?? $versoes['pt'], isset($versoes[$lang]) ? 301 : 302);
+        }
+    }
+    $post ??= nao_encontrado($lang);
     contar_visita((int) $post['id']);
     view('artigo', ['lang' => $lang, 'post' => $post, 'previa' => false]);
 } else {

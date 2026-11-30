@@ -2,6 +2,7 @@
 echo '<?xml version="1.0" encoding="UTF-8"?>', "\n";
 echo '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">', "\n";
 $posts = q('SELECT chave, lang, slug, atualizado_em FROM posts WHERE ' . NO_AR . ' ORDER BY publicado_em DESC', [agora()])->fetchAll();
+$posts = array_values(array_filter($posts, fn($p) => indexavel($p['lang'])));   // só o que pode ser indexado
 $grupos = [];
 foreach ($posts as $p) {
     $grupos[$p['chave']][$p['lang']] = url_post($p);
