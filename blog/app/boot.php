@@ -3,6 +3,8 @@ declare(strict_types=1);
 
 const RAIZ = __DIR__ . '/..';
 
+header_remove('X-Powered-By');      // não anuncia a versão do PHP
+
 $faltam = array_filter(['pdo_sqlite', 'gd', 'mbstring', 'dom'], fn($e) => !extension_loaded($e));
 if (PHP_VERSION_ID < 80100 || $faltam) {
     http_response_code(500);

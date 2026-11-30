@@ -64,7 +64,8 @@ if ($caminho === '/') {
 }
 if ($caminho === '/robots.txt') {
     header('Content-Type: text/plain; charset=utf-8');
-    exit("User-agent: *\nDisallow: /api/\nDisallow: /painel/\n\nSitemap: " . cfg('url') . "/sitemap.xml\n");
+    // o painel não é citado aqui (denunciaria o endereço); ele já responde com noindex
+    exit("User-agent: *\nDisallow: /api/\n\nSitemap: " . cfg('url') . "/sitemap.xml\n");
 }
 if ($caminho === '/sitemap.xml') {
     header('Content-Type: application/xml; charset=utf-8');
