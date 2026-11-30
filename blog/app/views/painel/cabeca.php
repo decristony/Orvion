@@ -20,7 +20,7 @@ unset($_SESSION['aviso']);
   <a href="/painel"><img src="/assets/img/logo-claro.png" alt="Orvion Web" width="130"></a>
   <nav>
     <a href="/painel">Posts</a>
-    <?php if ($eu['admin']): ?><a href="/painel/acessos">Acessos</a><a href="/painel/newsletter">Newsletter</a><?php endif ?>
+    <?php if ($eu['admin']): ?><a href="/painel/acessos">Acessos</a><a href="/painel/linkedin/app">LinkedIn</a><a href="/painel/newsletter">Newsletter</a><?php endif ?>
     <a href="/painel/conta">Minha senha</a>
     <a href="/pt/" target="_blank" rel="noopener">Ver revista</a>
     <form method="post" action="/painel/sair"><?= campo_csrf() ?><button>Sair (<?= e($eu['nome']) ?>)</button></form>

@@ -10,8 +10,10 @@ require __DIR__ . '/cabeca.php';
 </p>
 <h1>Compartilhar no LinkedIn</h1>
 <?php if (!$no_ar): ?><p class="aviso erro">Esta matéria ainda não está no ar<?= $post['publicado_em'] && $post['status'] === 'publicado' ? ' (agendada para ' . e(local($post['publicado_em'])->format('d/m/Y H:i')) . ')' : '' ?>. Você pode preparar o texto; a publicação libera quando ela sair.</p><?php endif ?>
-<?php if ($r['publicado_em']): ?><p class="aviso ok">Já publicado em <?= e(local($r['publicado_em'])->format('d/m/Y H:i')) ?>.
-  <?php if ($r['urn']): ?><a href="https://www.linkedin.com/feed/update/<?= e($r['urn']) ?>/" target="_blank" rel="noopener">Ver no LinkedIn</a><?php endif ?></p><?php endif ?>
+<?php $eu_publiquei = false; foreach ($publicacoes as $p): $meu = $p['usuario_id'] === $eu['id']; $eu_publiquei = $eu_publiquei || $meu; ?>
+<p class="aviso ok">Já publicado por <?= $meu ? 'você' : e($p['nome']) ?> em <?= e(local($p['publicado_em'])->format('d/m/Y H:i')) ?>.
+  <?php if ($p['urn']): ?><a href="https://www.linkedin.com/feed/update/<?= e($p['urn']) ?>/" target="_blank" rel="noopener">Ver no LinkedIn</a><?php endif ?></p>
+<?php endforeach ?>
 
 <form method="post" enctype="multipart/form-data" class="editor" id="li" data-editor>
   <?= campo_csrf() ?>
@@ -44,7 +46,7 @@ require __DIR__ . '/cabeca.php';
       <?php elseif ($conta): ?>
         <p>Conectado como <strong><?= e($conta['nome']) ?></strong></p>
         <p class="dica">Autorização válida até <?= e(local(gmdate('Y-m-d H:i:s', (int) $conta['expira_em']))->format('d/m/Y')) ?>.</p>
-        <?php if ($r['publicado_em']): ?><label class="marcar"><input type="checkbox" name="de_novo" value="1"> Publicar de novo</label><?php endif ?>
+        <?php if ($eu_publiquei): ?><label class="marcar"><input type="checkbox" name="de_novo" value="1"> Publicar de novo</label><?php endif ?>
         <button class="principal" name="acao" value="publicar" data-confirmar="Publicar agora no seu perfil do LinkedIn, visível para todos?"<?= $no_ar ? '' : ' disabled' ?>>Publicar no LinkedIn</button>
         <button form="sair-li" class="perigo">Desconectar</button>
       <?php else: ?>

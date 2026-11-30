@@ -8,6 +8,9 @@ return [
     'fuso' => 'America/Sao_Paulo',
     // Chave pedida em /painel/instalar para criar o primeiro editor. Gere uma longa e aleatória.
     'chave_instalacao' => '',
+    // SHA-256 de uma segunda chave aceita na instalação, para não depender do gerenciador de arquivos.
+    // Só o resumo fica aqui (a chave é longa e aleatória). Vale apenas enquanto não há nenhum editor.
+    'chave_instalacao_hash' => 'e8c55f2829b022e81d954fe6a406e4bfe874994839534157df505e405b8b1a49',
     // true apenas em desenvolvimento (mostra erros na tela).
     'depurar' => false,
     // Publicação no LinkedIn (veja o README). Sem esses dados, o painel oferece só a publicação manual.

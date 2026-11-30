@@ -55,7 +55,8 @@ if ($rota === 'instalar') {
         $ip = 'instalar:' . ($_SERVER['REMOTE_ADDR'] ?? '?');
         if (bloqueado($ip, 5)) {
             $erro = 'Muitas tentativas. Aguarde 15 minutos.';
-        } elseif (!hash_equals($chave_instalacao, trim((string) ($_POST['chave'] ?? '')))) {
+        } elseif (!hash_equals($chave_instalacao, $informada = trim((string) ($_POST['chave'] ?? '')))
+            && !hash_equals((string) cfg('chave_instalacao_hash'), hash('sha256', $informada))) {
             registrar_tentativa($ip);
             $erro = 'Chave de instalação incorreta.';
         } else {
@@ -102,7 +103,24 @@ if ($rota === 'compartilhar') {
     }
     $filho = li_registro((int) $post['id']) ?? li_sincronizar((int) $post['id']);
     $texto = li_mostrar($filho['texto'], $post);
+    $conta = li_configurado() ? li_conta($eu['id']) : null;
+    $minha = null;
+    $outros = [];
+    foreach (li_publicacoes((int) $post['id']) as $p) {
+        $dia = local($p['publicado_em'])->format('d/m/Y');
+        if ($p['usuario_id'] === $eu['id']) {
+            $minha = $dia;
+        } else {
+            $outros[] = $p['nome'] . ' já publicou em ' . $dia . '.';
+        }
+    }
     exit(json_encode([
+        'configurado' => li_configurado(),
+        'conta' => $conta['nome'] ?? null,
+        'publicado' => $minha,
+        'outros' => implode(' ', $outros),
+        'csrf' => csrf(),
+        'publicar' => base() . '/painel/publicar',
         'texto' => $texto,
         'imagem' => base() . $filho['imagem'],
         'abrir' => 'https://www.linkedin.com/feed/?shareActive=true&text=' . rawurlencode($texto),
@@ -116,6 +134,15 @@ if ($rota === 'compartilhar') {
 $eu = usuario() ?? ir('/painel/entrar');
 if ($metodo === 'POST') {
     exigir_csrf();
+}
+
+// publicar pelo quadro da matéria (o CSRF já foi conferido acima)
+if ($rota === 'publicar' && $metodo === 'POST') {
+    $post = q('SELECT * FROM posts WHERE id = ?', [(int) ($_POST['id'] ?? 0)])->fetch();
+    [$publicou, $mensagem] = $post ? li_enviar($post, $eu, !empty($_POST['de_novo'])) : [false, 'Matéria não encontrada.'];
+    header('Content-Type: application/json; charset=utf-8');
+    http_response_code($publicou ? 200 : 409);
+    exit(json_encode(['publicado' => $publicou, 'mensagem' => $mensagem], JSON_UNESCAPED_UNICODE));
 }
 
 if ($rota === 'sair' && $metodo === 'POST') {

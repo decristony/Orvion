@@ -67,6 +67,13 @@ CREATE TABLE IF NOT EXISTS aceites (
   versao TEXT NOT NULL,
   quando TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS linkedin_publicacoes (
+  post_id INTEGER NOT NULL REFERENCES posts(id) ON DELETE CASCADE,
+  usuario_id INTEGER NOT NULL REFERENCES usuarios(id) ON DELETE CASCADE,
+  urn TEXT NOT NULL DEFAULT '',
+  publicado_em TEXT NOT NULL,
+  PRIMARY KEY (post_id, usuario_id)
+);
 CREATE TABLE IF NOT EXISTS curtidas (
   post_id INTEGER NOT NULL REFERENCES posts(id) ON DELETE CASCADE,
   quem TEXT NOT NULL,

@@ -16,7 +16,32 @@ function li_cfg(string $chave): string
     if ($chave === 'api_url') {
         return cfg('depurar') && !empty($li['api_url']) ? $li['api_url'] : 'https://api.linkedin.com';
     }
-    return (string) ($li[$chave] ?? '');
+    $valor = (string) ($li[$chave] ?? '');
+    return $valor !== '' ? $valor : (string) (li_app_salvo()[$chave] ?? '');   // config.php tem prioridade
+}
+
+/** Dados do app salvos pelo painel, na pasta de dados (fora do public_html no servidor). */
+function li_app_arquivo(): string
+{
+    return pasta_dados() . '/linkedin-app.json';
+}
+
+function li_app_salvo(): array
+{
+    return is_file(li_app_arquivo()) ? (json_decode((string) file_get_contents(li_app_arquivo()), true) ?: []) : [];
+}
+
+/** Segredo em branco mantém o que já estava. A chave que cifra os tokens nasce na primeira vez. */
+function li_app_salvar(string $id, string $segredo): void
+{
+    $app = li_app_salvo();
+    $app['client_id'] = $id;
+    if ($segredo !== '') {
+        $app['client_secret'] = $segredo;
+    }
+    $app['chave_cifra'] ??= bin2hex(random_bytes(32));
+    file_put_contents(li_app_arquivo(), json_encode($app), LOCK_EX);
+    @chmod(li_app_arquivo(), 0600);
 }
 
 function li_configurado(): bool
@@ -29,9 +54,9 @@ function li_diagnostico(bool $conectado): array
 {
     return [
         ['Extensões do PHP (curl e sodium)', function_exists('curl_init') && function_exists('sodium_crypto_secretbox'), 'Ative curl e sodium no hPanel, em Configuração PHP.'],
-        ['Client ID do app', li_cfg('client_id') !== '', 'Preencha linkedin.client_id no config.php da pasta de dados.'],
-        ['Client Secret do app', li_cfg('client_secret') !== '', 'Preencha linkedin.client_secret no mesmo arquivo.'],
-        ['Chave que protege os tokens (32+ caracteres)', strlen(li_cfg('chave_cifra')) >= 32, 'Preencha linkedin.chave_cifra com um texto longo e aleatório.'],
+        ['Client ID do app', li_cfg('client_id') !== '', 'Preencha no menu LinkedIn do painel.'],
+        ['Client Secret do app', li_cfg('client_secret') !== '', 'Preencha no menu LinkedIn do painel.'],
+        ['Chave que protege os tokens (32+ caracteres)', strlen(li_cfg('chave_cifra')) >= 32, 'É criada sozinha ao salvar o app no menu LinkedIn.'],
         ['Endereço com HTTPS', str_starts_with(cfg('url'), 'https://'), 'O LinkedIn exige HTTPS no endereço de retorno.'],
         ['Sua conta conectada', $conectado, 'Depois dos itens acima, use o botão azul desta tela para conectar a conta.'],
     ];

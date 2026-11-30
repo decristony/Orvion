@@ -142,7 +142,39 @@
     const termos = el('p', 'li-termos', 'Ao continuar para o LinkedIn, você concorda com os ');
     const legal = (href, texto) => { const a = el('a', '', texto); a.href = href; a.target = '_blank'; a.rel = 'noopener'; return a; };
     termos.append(legal(d.termos, 'Termos de Uso'), ' e a ', legal(d.privacidade, 'Política de Privacidade'), '.');
-    quadro.append(fechar, el('h2', '', 'Post para o LinkedIn'), foto, explica, copiar, menu, baixar, aviso, termos);
+    // com a conta conectada, um clique publica o cartão e o texto; sem ela, o caminho à mão
+    const direto = Boolean(d.conta);
+    const previa = el('div', 'li-texto', d.texto);
+    const publicar = botao('li-principal', 'Publicar no LinkedIn');
+    publicar.hidden = !direto;
+    aviso.textContent = d.outros;
+    const ligar = el('a', 'li-secundario', 'Conectar LinkedIn para publicar direto');
+    ligar.href = d.tela;
+    ligar.hidden = direto || !d.configurado;
+    if (direto) {
+      explica.textContent = `Publica no perfil de ${d.conta} exatamente o cartão e o texto acima.`;
+      copiar.className = menu.className = 'li-secundario';
+    }
+    publicar.addEventListener('click', async () => {
+      const pergunta = d.publicado ? `Você já publicou esta matéria em ${d.publicado}. Publicar de novo?` : 'Publicar agora no seu perfil do LinkedIn, visível para todos?';
+      if (!confirm(pergunta)) return;
+      publicar.disabled = true;
+      aviso.textContent = 'Publicando...';
+      const dados = new FormData();
+      dados.append('csrf', d.csrf);
+      dados.append('id', artigo.dataset.post);
+      if (d.publicado) dados.append('de_novo', '1');
+      try {
+        const res = await (await fetch(d.publicar, { method: 'POST', body: dados })).json();
+        aviso.textContent = res.mensagem;
+        publicar.disabled = res.publicado;      // publicado: não deixa repetir sem recarregar
+        if (res.publicado) publicar.textContent = 'Publicado';
+      } catch {
+        aviso.textContent = 'Não consegui confirmar. Confira o seu perfil antes de tentar de novo; se a sessão venceu, entre outra vez no painel.';
+        publicar.disabled = false;
+      }
+    });
+    quadro.append(fechar, el('h2', '', 'Post para o LinkedIn'), foto, previa, publicar, explica, copiar, menu, baixar, ligar, aviso, termos);
 
     let png = null;
     const comoPng = () => png ??= fetch(d.imagem).then(r => r.blob()).then(createImageBitmap).then(b => new Promise(ok => {
@@ -154,14 +186,14 @@
     }));
     let arquivo = null;
     const abrir = () => {
-      aviso.textContent = '';
+      aviso.textContent = d.outros;
       quadro.showModal();
       comoPng();
       // celular e tablet: o menu do aparelho leva a imagem para o aplicativo do LinkedIn
       if (matchMedia('(pointer: coarse)').matches && navigator.canShare) {
         fetch(d.imagem).then(r => r.blob()).then(b => {
           arquivo = new File([b], 'orvion-linkedin.jpg', { type: 'image/jpeg' });
-          if (navigator.canShare({ files: [arquivo] })) { menu.hidden = false; copiar.hidden = true; explica.hidden = true; }
+          if (navigator.canShare({ files: [arquivo] })) { menu.hidden = false; copiar.hidden = true; explica.hidden = !direto; }
         });
       }
     };

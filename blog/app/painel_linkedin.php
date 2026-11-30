@@ -5,6 +5,9 @@ declare(strict_types=1);
 
 function li_rotas(string $rota, string $metodo, array $eu): void
 {
+    if ($rota === 'linkedin/app') {
+        li_tela_app($metodo, $eu);
+    }
     // só por formulário (com CSRF) e com o aceite marcado
     if ($rota === 'linkedin/conectar') {
         $id = (int) ($_POST['post'] ?? 0);
@@ -52,21 +55,51 @@ function li_rotas(string $rota, string $metodo, array $eu): void
     }
 }
 
+/** Só o administrador, e confirmando a própria senha: quem troca o app controla as próximas conexões. */
+function li_tela_app(string $metodo, array $eu): never
+{
+    if (!$eu['admin']) {
+        http_response_code(403);
+        exit('Só o administrador acessa esta página.');
+    }
+    if ($metodo === 'POST') {
+        $id = trim((string) ($_POST['client_id'] ?? ''));
+        $segredo = trim((string) ($_POST['client_secret'] ?? ''));
+        $chave = 'conta:' . $eu['id'];
+        $hash = q('SELECT senha_hash FROM usuarios WHERE id = ?', [$eu['id']])->fetchColumn();
+        if (bloqueado($chave, 5)) {
+            aviso('Muitas tentativas. Aguarde 15 minutos.', 'erro');
+        } elseif (!password_verify((string) ($_POST['senha'] ?? ''), $hash)) {
+            registrar_tentativa($chave);
+            aviso('A sua senha do painel não confere. Nada foi salvo.', 'erro');
+        } elseif (!preg_match('/^[!-~]{4,100}$/', $id) || ($segredo !== '' && !preg_match('/^[!-~]{6,300}$/', $segredo))
+            || ($segredo === '' && li_cfg('client_secret') === '')) {
+            aviso('Confira o Client ID e o Client Secret (sem espaços). Nada foi salvo.', 'erro');
+        } else {
+            li_app_salvar($id, $segredo);
+            aviso('App do LinkedIn salvo. Agora abra uma matéria e conecte a sua conta.');
+        }
+        ir('/painel/linkedin/app');
+    }
+    view('painel/linkedin_app', ['eu' => $eu]);
+    exit;
+}
+
 function li_tela(array $post, string $metodo, array $eu): void
 {
-    $no_ar = $post['status'] === 'publicado' && $post['publicado_em'] <= agora();
+    $no_ar = li_no_ar($post);
     $r = li_sincronizar((int) $post['id']);
     if ($metodo === 'POST') {
-        li_acao($post, $r, $eu, $no_ar);
+        li_acao($post, $r, $eu);
         ir('/painel/post/' . $post['id'] . '/linkedin');
     }
-    view('painel/linkedin', ['eu' => $eu, 'post' => $post, 'r' => $r, 'no_ar' => $no_ar,
+    view('painel/linkedin', ['eu' => $eu, 'post' => $post, 'r' => $r, 'no_ar' => $no_ar, 'publicacoes' => li_publicacoes((int) $post['id']),
         'texto' => li_mostrar($r['texto'], $post), 'conta' => li_configurado() ? li_conta($eu['id']) : null,
         'configurado' => li_configurado()]);
     exit;
 }
 
-function li_acao(array $post, array $r, array $eu, bool $no_ar): void
+function li_acao(array $post, array $r, array $eu): void
 {
     $acao = (string) ($_POST['acao'] ?? 'salvar');
     $id = (int) $post['id'];
@@ -120,37 +153,58 @@ function li_acao(array $post, array $r, array $eu, bool $no_ar): void
         q("UPDATE linkedin SET $coluna = ?, imagem_manual = ? WHERE post_id = ?", [$nova, (int) ($campo === 'arte'), $id]);
         apagar_se_orfa($antiga);
     }
-    $imagem = li_sincronizar($id)['imagem'];
+    li_sincronizar($id);
     if ($acao !== 'publicar') {
         aviso('Salvo.');
         return;
     }
 
-    if (!$no_ar) {
-        aviso('A matéria ainda não está no ar: o link levaria a uma página inexistente.', 'erro');
-        return;
+    [$publicou, $mensagem] = li_enviar($post, $eu, !empty($_POST['de_novo']));
+    aviso($mensagem, $publicou ? 'ok' : 'erro');
+}
+
+/** Quem já publicou a matéria, cada um no seu perfil. */
+function li_publicacoes(int $post_id): array
+{
+    return q('SELECT p.*, u.nome FROM linkedin_publicacoes p JOIN usuarios u ON u.id = p.usuario_id WHERE p.post_id = ? ORDER BY p.publicado_em',
+        [$post_id])->fetchAll();
+}
+
+function li_no_ar(array $post): bool
+{
+    return $post['status'] === 'publicado' && $post['publicado_em'] <= agora();
+}
+
+/** Publica no perfil do editor o cartão e o texto salvos. Devolve [publicou, mensagem]. */
+function li_enviar(array $post, array $eu, bool $de_novo): array
+{
+    $id = (int) $post['id'];
+    $r = li_registro($id) ?? li_sincronizar($id);
+    if (!li_no_ar($post)) {
+        return [false, 'A matéria ainda não está no ar: o link levaria a uma página inexistente.'];
     }
     $conta = li_configurado() ? li_conta($eu['id']) : null;
     if (!$conta) {
-        aviso('Conecte o LinkedIn antes de publicar.', 'erro');
-        return;
+        return [false, 'Conecte o LinkedIn antes de publicar.'];
     }
-    if ($r['publicado_em'] && empty($_POST['de_novo'])) {
-        aviso('Essa matéria já foi publicada no LinkedIn. Marque "publicar de novo" se quiser repetir.', 'erro');
-        return;
+    // cada editor publica no próprio perfil: o que o outro já publicou não conta
+    if (!$de_novo && q('SELECT 1 FROM linkedin_publicacoes WHERE post_id = ? AND usuario_id = ?', [$id, $eu['id']])->fetch()) {
+        return [false, 'Você já publicou essa matéria no seu LinkedIn. Marque "publicar de novo" se quiser repetir.'];
     }
     // trava contra clique duplo
     $trava = q('UPDATE linkedin SET enviando_desde = ? WHERE post_id = ? AND enviando_desde < ?', [time(), $id, time() - 180]);
     if ($trava->rowCount() !== 1) {
-        aviso('Já existe um envio em andamento para essa matéria.', 'erro');
-        return;
+        return [false, 'Já existe um envio em andamento para essa matéria.'];
     }
     try {
-        $urn = li_publicar($conta, li_mostrar($guardado, $post), pasta_publica() . $imagem, $post['titulo']);
+        $urn = li_publicar($conta, li_mostrar($r['texto'], $post), pasta_publica() . $r['imagem'], $post['titulo']);
         q('UPDATE linkedin SET urn = ?, publicado_em = ?, publicado_por = ? WHERE post_id = ?', [$urn, agora(), $eu['id'], $id]);
-        aviso('Publicado no LinkedIn.');
+        q('INSERT INTO linkedin_publicacoes (post_id, usuario_id, urn, publicado_em) VALUES (?, ?, ?, ?)
+           ON CONFLICT(post_id, usuario_id) DO UPDATE SET urn = excluded.urn, publicado_em = excluded.publicado_em',
+            [$id, $eu['id'], $urn, agora()]);
+        return [true, 'Publicado no LinkedIn.'];
     } catch (RuntimeException $ex) {
-        aviso($ex->getMessage(), 'erro');
+        return [false, $ex->getMessage()];
     } finally {
         q('UPDATE linkedin SET enviando_desde = 0 WHERE post_id = ?', [$id]);
     }

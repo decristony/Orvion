@@ -153,3 +153,7 @@ body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-even
 .pagina-legal .faixa { padding-inline: max(20px, (100% - 720px) / 2); }
 .pagina-legal .papel.legal { background: transparent; }
 .li-dialogo img { margin-bottom: 12px; }
+.li-texto { max-height: 7.5em; overflow-y: auto; margin: 0 0 12px; padding: 10px 12px; border: 1px solid #d5dbe6; border-radius: 10px; font-size: .8rem; line-height: 1.5; text-align: left; white-space: pre-wrap; overflow-wrap: anywhere; }
+button.li-secundario { background: #fff; font-family: inherit; }
+.li-secundario[hidden], .li-principal:disabled[hidden] { display: none; }
+.li-principal:disabled { opacity: .6; cursor: default; }
