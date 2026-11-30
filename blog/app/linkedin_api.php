@@ -24,6 +24,19 @@ function li_configurado(): bool
     return li_cfg('client_id') !== '' && li_cfg('client_secret') !== '' && strlen(li_cfg('chave_cifra')) >= 32;
 }
 
+/** O que o servidor precisa para publicar: [item, está certo, como resolver]. */
+function li_diagnostico(bool $conectado): array
+{
+    return [
+        ['Extensões do PHP (curl e sodium)', function_exists('curl_init') && function_exists('sodium_crypto_secretbox'), 'Ative curl e sodium no hPanel, em Configuração PHP.'],
+        ['Client ID do app', li_cfg('client_id') !== '', 'Preencha linkedin.client_id no config.php da pasta de dados.'],
+        ['Client Secret do app', li_cfg('client_secret') !== '', 'Preencha linkedin.client_secret no mesmo arquivo.'],
+        ['Chave que protege os tokens (32+ caracteres)', strlen(li_cfg('chave_cifra')) >= 32, 'Preencha linkedin.chave_cifra com um texto longo e aleatório.'],
+        ['Endereço com HTTPS', str_starts_with(cfg('url'), 'https://'), 'O LinkedIn exige HTTPS no endereço de retorno.'],
+        ['Sua conta conectada', $conectado, 'Depois dos itens acima, use o botão azul desta tela para conectar a conta.'],
+    ];
+}
+
 function li_retorno(): string
 {
     return cfg('url') . '/painel/linkedin/retorno';

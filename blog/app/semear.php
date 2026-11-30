@@ -29,7 +29,7 @@ function semear(PDO $pdo): void
     };
     $existe = $pdo->prepare('SELECT id, editado_por, atualizado_em FROM posts WHERE lang = ? AND (slug = ? OR chave = ?)');
     $atualizar = $pdo->prepare('UPDATE posts SET titulo = ?, seo_titulo = ?, resumo = ?, html = ?, categoria = ?, imagem = ?, imagem_alt = ?, atualizado_em = ? WHERE id = ?');
-    $filho = $pdo->prepare('UPDATE linkedin SET imagem = ?, origem = ? WHERE post_id = ? AND imagem_manual = 0 AND arte_manual <> 1');
+    $filho = $pdo->prepare('UPDATE linkedin SET imagem = ?, foto = ?, origem = ? WHERE post_id = ? AND imagem_manual = 0 AND arte_manual <> 1');
     $pdo->beginTransaction();
     foreach ($dados['posts'] as $post) {
         $existe->execute([$post['lang'], $post['slug'], $post['chave']]);
@@ -38,7 +38,7 @@ function semear(PDO $pdo): void
                 $atualizar->execute([$post['titulo'], $post['seo_titulo'], $post['resumo'], $post['html'], $post['categoria'],
                     $post['imagem'], $post['imagem_alt'], $post['atualizado_em'], $atual['id']]);
                 if (isset($filhos[$post['id']])) {
-                    $filho->execute([$filhos[$post['id']]['imagem'], $filhos[$post['id']]['origem'], $atual['id']]);
+                    $filho->execute([$filhos[$post['id']]['imagem'], $filhos[$post['id']]['foto'], $filhos[$post['id']]['origem'], $atual['id']]);
                 }
             }
             continue;

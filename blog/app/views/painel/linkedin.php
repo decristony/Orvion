@@ -52,6 +52,17 @@ require __DIR__ . '/cabeca.php';
       <?php endif ?>
       <button name="acao" value="salvar">Salvar rascunho</button>
     </section>
+    <?php if ($eu['admin']): $itens = li_diagnostico((bool) $conta); $faltam = count(array_filter($itens, fn($i) => !$i[1])); ?>
+    <details class="caixa diagnostico"<?= $faltam ? ' open' : '' ?>>
+      <summary><?= $faltam ? "Falta configurar ($faltam)" : 'Tudo pronto para publicar' ?></summary>
+      <ul>
+        <?php foreach ($itens as [$nome, $certo, $como]): ?>
+        <li class="<?= $certo ? 'certo' : 'falta' ?>"><?= $certo ? 'Pronto: ' : 'Falta: ' ?><?= e($nome) ?><?php if (!$certo): ?><small><?= e($como) ?></small><?php endif ?></li>
+        <?php endforeach ?>
+      </ul>
+      <p class="dica">Endereço de retorno para cadastrar no app do LinkedIn:<br><code><?= e(li_retorno()) ?></code></p>
+    </details>
+    <?php endif ?>
     <section class="caixa">
       <h2>Publicação manual</h2>
       <button type="button" data-copiar-texto>Copiar texto</button>

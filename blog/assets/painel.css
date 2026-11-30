@@ -52,3 +52,9 @@ td em { color: var(--cinza); font-size: .76rem; }
 .botao-li { background: #0a66c2; color: #fff; font-weight: 700; border-radius: 50px; padding: 12px; text-decoration: none; }
 button:disabled { opacity: .45; cursor: not-allowed; }
 a.situacao { text-decoration: none; }
+.diagnostico summary { cursor: pointer; font-weight: 700; }
+.diagnostico ul { list-style: none; margin: 12px 0; }
+.diagnostico li { padding: 7px 0; border-bottom: 1px solid var(--linha); font-size: .8rem; }
+.diagnostico li.certo { color: #6fe0ac; } .diagnostico li.falta { color: #ffd54a; }
+.diagnostico li small { display: block; color: var(--cinza); }
+.diagnostico code { overflow-wrap: anywhere; }
