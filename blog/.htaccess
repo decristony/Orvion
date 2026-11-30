@@ -13,6 +13,7 @@ DirectoryIndex index.php
 
   # pastas internas (também protegidas por .htaccess próprio)
   RewriteRule ^(app|data|semente|bin|testes)(/|$) - [R=404,L]
+  RewriteRule (^|/)\.(?!well-known) - [R=404,L]
 
   RewriteCond %{REQUEST_FILENAME} !-f
   RewriteCond %{REQUEST_FILENAME} !-d
