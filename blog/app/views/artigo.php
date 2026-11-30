@@ -27,7 +27,7 @@ $jsonld = [
 ];
 $GLOBALS['semente_ad'] = (int) $post['id'];     // cada matéria mostra um conjunto de anúncios
 [$html, $indice] = com_ancoras($post['html']);
-$html = com_anuncio(com_fotos_leves($html), anuncio('artigo', $lang));
+$html = com_anuncio(com_fotos_leves(sem_links_agendados($html)), anuncio('artigo', $lang));
 $relacionados = array_values(array_filter(listar($lang, 4, 0, $post['categoria']), fn($p) => $p['id'] !== $post['id']));
 if (count($relacionados) < 3) {
     $ids = array_column($relacionados, 'id');

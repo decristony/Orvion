@@ -1,8 +1,9 @@
 <?php
 declare(strict_types=1);
 
-// Matérias que vêm no pacote. Entram as que ainda não existem (idioma + endereço);
-// o que já está no servidor, inclusive ajustes de editores, nunca é sobrescrito.
+// Matérias que vêm no pacote. Entram as que ainda não existem (idioma + endereço). As que já
+// estão no servidor só são atualizadas quando o pacote é mais novo E nenhum editor as ajustou.
+// Data de publicação, situação e curtidas do servidor não mudam.
 function semear(PDO $pdo): void
 {
     $origem = __DIR__ . '/../semente';
@@ -26,11 +27,20 @@ function semear(PDO $pdo): void
         $s->execute(array_values($linha));
         return $s->rowCount() === 1;
     };
-    $existe = $pdo->prepare('SELECT 1 FROM posts WHERE lang = ? AND (slug = ? OR chave = ?)');
+    $existe = $pdo->prepare('SELECT id, editado_por, atualizado_em FROM posts WHERE lang = ? AND (slug = ? OR chave = ?)');
+    $atualizar = $pdo->prepare('UPDATE posts SET titulo = ?, seo_titulo = ?, resumo = ?, html = ?, categoria = ?, imagem = ?, imagem_alt = ?, atualizado_em = ? WHERE id = ?');
+    $filho = $pdo->prepare('UPDATE linkedin SET imagem = ?, origem = ? WHERE post_id = ? AND imagem_manual = 0 AND arte_manual <> 1');
     $pdo->beginTransaction();
     foreach ($dados['posts'] as $post) {
         $existe->execute([$post['lang'], $post['slug'], $post['chave']]);
-        if ($existe->fetch()) {
+        if ($atual = $existe->fetch()) {
+            if (!$atual['editado_por'] && $post['atualizado_em'] > $atual['atualizado_em']) {
+                $atualizar->execute([$post['titulo'], $post['seo_titulo'], $post['resumo'], $post['html'], $post['categoria'],
+                    $post['imagem'], $post['imagem_alt'], $post['atualizado_em'], $atual['id']]);
+                if (isset($filhos[$post['id']])) {
+                    $filho->execute([$filhos[$post['id']]['imagem'], $filhos[$post['id']]['origem'], $atual['id']]);
+                }
+            }
             continue;
         }
         $antigo = $post['id'];

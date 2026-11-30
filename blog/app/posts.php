@@ -140,6 +140,19 @@ function com_fotos_leves(string $html): string
     }, $html);
 }
 
+/** Link para matéria que ainda não está no ar vira texto, para o leitor não cair em página não encontrada. */
+function sem_links_agendados(string $html): string
+{
+    return preg_replace_callback('~<a[^>]*href="/(pt|en|es)/([a-z0-9-]+)/"[^>]*>(.*?)</a>~s', function ($m) {
+        [$tudo, $lang, $slug, $texto] = $m;
+        // páginas da própria revista e traduções (que o roteador leva à versão publicada) continuam
+        if (in_array($slug, ['todos', 'salvos', 'busca'], true) || achar_post($lang, $slug) || ($lang !== 'pt' && traducoes($slug))) {
+            return $tudo;
+        }
+        return $texto;
+    }, $html);
+}
+
 /** Coloca âncora em cada H2 e devolve [html, [[id, texto], ...]] para o sumário. */
 function com_ancoras(string $html): array
 {
