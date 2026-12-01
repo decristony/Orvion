@@ -12,11 +12,14 @@ $classe_pagina = 'pagina-capa';
 $aba = 'inicio';
 require __DIR__ . '/topo.php';
 
-$principal = $posts[0] ?? null;
-$orbita = array_slice($posts, 1, 3);
-$recentes = array_slice($posts, 4, 7);
+$destaques = destaques_capa($lang, $posts);      // banner: a mais nova, a mais lida e a seguinte
+$principal = $destaques[0] ?? null;
+$ids = array_column($destaques, 'id');
+$resto = array_values(array_filter($posts, fn($p) => !in_array($p['id'], $ids, true)));   // sem repetir o banner
+$orbita = array_slice($resto, 0, 3);
+$recentes = array_slice($resto, 3, 7);
 $por_categoria = [];
-foreach (array_slice($posts, 11) as $p) {
+foreach (array_slice($resto, 10) as $p) {
     $por_categoria[$p['categoria']][] = $p;
 }
 ?>
@@ -29,18 +32,21 @@ foreach (array_slice($posts, 11) as $p) {
 <div class="versao-app">
 <section class="capa">
   <div class="orbita" aria-hidden="true"><i></i><i></i><i></i></div>
-  <article class="manchete">
-    <a href="<?= e(url_post($principal)) ?>">
-      <div class="foto"><?= capa_img($principal, true, '(min-width: 1025px) 1px, 100vw') ?></div>
+  <article class="manchete" data-carrossel>
+    <?php foreach ($destaques as $i => $p): ?>
+    <a class="slide<?= $i === 0 ? ' ativo' : '' ?>" href="<?= e(url_post($p)) ?>"<?= $i ? ' tabindex="-1" aria-hidden="true"' : '' ?>>
+      <div class="foto"><?= capa_img($p, $i === 0, '(min-width: 1025px) 1px, 100vw') ?></div>
       <div class="txt">
-        <span class="selo"><?= e(t($lang, 'destaque')) ?> · <?= e(categoria_nome($principal['categoria'], $lang)) ?></span>
-        <h2><?= e($principal['titulo']) ?></h2>
-        <p><?= e($principal['resumo']) ?></p>
+        <span class="selo"><?= e(t($lang, 'destaque')) ?> · <?= e(categoria_nome($p['categoria'], $lang)) ?></span>
+        <h2><?= e($p['titulo']) ?></h2>
+        <p><?= e($p['resumo']) ?></p>
         <span class="botao"><?= e(t($lang, 'ler')) ?></span>
-        <span class="so-movel tempo"><?= minutos($principal['html']) ?> <?= e(t($lang, 'min')) ?></span>
+        <span class="so-movel tempo"><?= minutos($p['html']) ?> <?= e(t($lang, 'min')) ?></span>
         <span class="so-movel seta-redonda"><?= icone('seta') ?></span>
       </div>
     </a>
+    <?php endforeach ?>
+    <?= controles_carrossel($destaques, $lang) ?>
   </article>
   <?php if ($orbita): ?>
   <div class="satelites">

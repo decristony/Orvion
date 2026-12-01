@@ -94,6 +94,26 @@ function categorias_com_posts(string $lang): array
     return array_values(array_intersect(array_keys(CATEGORIAS), $com));
 }
 
+/**
+ * Banner de capa: a mais nova abre, a mais lida vem em seguida e as próximas novas completam.
+ * $posts vem do mais novo para o mais antigo. Sem nenhuma leitura ainda, ficam as mais novas.
+ */
+function destaques_capa(string $lang, array $posts, int $quantos = 3): array
+{
+    if (!$posts) {
+        return [];
+    }
+    $lida = q('SELECT p.* FROM posts p JOIN visitas v ON v.post_id = p.id WHERE p.lang = ? AND p.id <> ? AND ' . NO_AR
+        . ' ORDER BY v.total DESC, p.publicado_em DESC LIMIT 1', [$lang, $posts[0]['id'], agora()])->fetch();
+    $destaques = $lida ? [$posts[0], $lida] : [$posts[0]];
+    foreach (array_slice($posts, 1) as $p) {
+        if (count($destaques) < $quantos && !in_array($p['id'], array_column($destaques, 'id'), true)) {
+            $destaques[] = $p;
+        }
+    }
+    return $destaques;
+}
+
 /** [posts, mediu]: os mais lidos; completa com os recentes enquanto há poucas leituras. */
 function mais_lidas(string $lang, int $limite): array
 {

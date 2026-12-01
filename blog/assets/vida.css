@@ -163,3 +163,19 @@ button.li-secundario { background: #fff; font-family: inherit; }
 .linguas-gaveta { flex-direction: column; align-items: flex-start; gap: 4px; }
 .linguas-gaveta a { gap: 10px; padding: 8px 0; }
 img.bandeira { display: inline-block; flex: none; width: 20px; height: 14px; margin: 0; border-radius: 2px; box-shadow: 0 0 0 1px rgba(128,128,128,.35); }
+/* setas do banner de capa */
+.setas { position: absolute; z-index: 3; display: flex; gap: 8px; }
+.setas button { display: grid; place-items: center; width: 42px; height: 42px; padding: 0; border: 1px solid rgba(255,255,255,.4); border-radius: 10px; background: rgba(6,18,43,.62); color: #fff; cursor: pointer; transition: background .2s; }
+.setas button:focus-visible { background: var(--ciano); color: #06122b; }
+@media (hover: hover) { .setas button:hover { background: var(--ciano); color: #06122b; } }
+.setas .icone { width: 20px; height: 20px; }
+.pc-carrossel .setas { right: 18px; bottom: 16px; }
+/* no aplicativo os destaques ficam empilhados no mesmo lugar */
+.manchete { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); }
+.manchete > .slide { grid-area: 1 / 1; opacity: 0; visibility: hidden; transition: opacity .5s, visibility .5s; }
+.manchete > .slide.ativo { opacity: 1; visibility: visible; }
+.manchete .setas { top: 12px; right: 12px; }
+.manchete .barras { position: absolute; z-index: 3; top: 31px; left: 18px; display: flex; gap: 8px; }
+.manchete .barras button { width: 28px; height: 4px; padding: 0; border: 0; border-radius: 4px; background: rgba(255,255,255,.55); box-shadow: 0 0 4px rgba(0,0,0,.45); cursor: pointer; }
+.manchete .barras button::before { content: ""; display: block; height: 20px; margin-top: -8px; }
+.manchete .barras button.ativo { background: var(--ciano); }

@@ -13,7 +13,7 @@ const TEXTOS_PC = [
         'news_ok' => 'Pronto, seu e-mail entrou na lista.', 'news_erro' => 'Não deu certo. Confira o e-mail e o aceite.',
         'privacidade' => 'Política de Privacidade', 'categorias' => 'Categorias', 'empresa' => 'Empresa', 'fale' => 'Fale conosco',
         'sobre' => 'Sobre a Orvion', 'anuncie' => 'Anuncie', 'termos' => 'Termos de Uso', 'direitos' => 'Todos os direitos reservados.',
-        'indice' => 'Índice do artigo', 'relacionados' => 'Artigos relacionados', 'anterior_s' => 'Destaque anterior',
+        'indice' => 'Índice do artigo', 'relacionados' => 'Artigos relacionados', 'anterior_s' => 'Destaque anterior', 'proximo_s' => 'Próximo destaque',
     ],
     'en' => [
         'slogan' => 'Technology, business and applied knowledge.', 'busca' => 'Search guides, tutorials, comparisons...', 'mais_menu' => 'More',
@@ -25,7 +25,7 @@ const TEXTOS_PC = [
         'news_ok' => 'Done, your email is on the list.', 'news_erro' => 'That did not work. Check the email and the consent box.',
         'privacidade' => 'Privacy Policy', 'categorias' => 'Categories', 'empresa' => 'Company', 'fale' => 'Contact us',
         'sobre' => 'About Orvion', 'anuncie' => 'Advertise', 'termos' => 'Terms of Use', 'direitos' => 'All rights reserved.',
-        'indice' => 'In this article', 'relacionados' => 'Related articles', 'anterior_s' => 'Previous highlight',
+        'indice' => 'In this article', 'relacionados' => 'Related articles', 'anterior_s' => 'Previous highlight', 'proximo_s' => 'Next highlight',
     ],
     'es' => [
         'slogan' => 'Tecnología, negocios y conocimiento aplicado.', 'busca' => 'Buscar guías, tutoriales, comparativas...', 'mais_menu' => 'Más',
@@ -37,7 +37,7 @@ const TEXTOS_PC = [
         'news_ok' => 'Listo, tu correo está en la lista.', 'news_erro' => 'No funcionó. Revisa el correo y la aceptación.',
         'privacidade' => 'Política de Privacidad', 'categorias' => 'Categorías', 'empresa' => 'Empresa', 'fale' => 'Contáctanos',
         'sobre' => 'Sobre Orvion', 'anuncie' => 'Anúnciate', 'termos' => 'Términos de Uso', 'direitos' => 'Todos los derechos reservados.',
-        'indice' => 'En este artículo', 'relacionados' => 'Artículos relacionados', 'anterior_s' => 'Destacado anterior',
+        'indice' => 'En este artículo', 'relacionados' => 'Artículos relacionados', 'anterior_s' => 'Destacado anterior', 'proximo_s' => 'Destacado siguiente',
     ],
 ];
 

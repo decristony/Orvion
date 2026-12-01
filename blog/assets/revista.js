@@ -46,9 +46,8 @@
     });
   }
 
-  // carrossel de destaques (computador): troca sozinho e para quando o mouse ou o foco estão nele
-  const carrossel = um('[data-carrossel]');
-  if (carrossel) {
+  // banner de destaques: troca sozinho, tem setas e para quando o mouse, o dedo ou o foco estão nele
+  document.querySelectorAll('[data-carrossel]').forEach(carrossel => {
     const slides = [...carrossel.querySelectorAll('.slide')];
     const barras = [...carrossel.querySelectorAll('.barras button')];
     let atual = 0;
@@ -63,14 +62,17 @@
       barras.forEach((b, k) => { b.classList.toggle('ativo', k === atual); b.setAttribute('aria-current', k === atual); });
     };
     const parar = () => clearInterval(relogio);
-    const tocar = () => { parar(); if (slides.length > 1 && !matchMedia('(prefers-reduced-motion: reduce)').matches) relogio = setInterval(() => mostrar(atual + 1), 6000); };
+    // o banner do outro leiaute fica escondido: não precisa girar
+    const tocar = () => { parar(); if (slides.length > 1 && !matchMedia('(prefers-reduced-motion: reduce)').matches) relogio = setInterval(() => { if (carrossel.offsetParent) mostrar(atual + 1); }, 6000); };
     barras.forEach((b, k) => b.addEventListener('click', () => mostrar(k)));
+    carrossel.querySelector('[data-ant]')?.addEventListener('click', () => mostrar(atual - 1));
+    carrossel.querySelector('[data-prox]')?.addEventListener('click', () => mostrar(atual + 1));
     carrossel.addEventListener('mouseenter', parar);
     carrossel.addEventListener('mouseleave', tocar);
     carrossel.addEventListener('focusin', parar);
     carrossel.addEventListener('focusout', tocar);
     tocar();
-  }
+  });
 
   // filtros dos guias
   const guias = um('[data-guias]');

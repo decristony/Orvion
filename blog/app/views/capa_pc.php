@@ -1,9 +1,9 @@
 <?php
-/** Capa do computador. Recebe $lang e $posts (mais novos primeiro). */
-$slides = array_slice($posts, 0, 3);
-$laterais = array_slice($posts, 3, 3);
-$ultimos = array_slice($posts, 6, 3) ?: array_slice($posts, 0, 3);
-$guias = array_slice($posts, 9) ?: $posts;
+/** Capa do computador. Recebe $lang, $posts (mais novos primeiro), $destaques (banner) e $resto (os demais). */
+$slides = $destaques;
+$laterais = array_slice($resto, 0, 3);
+$ultimos = array_slice($resto, 3, 3) ?: array_slice($posts, 0, 3);
+$guias = array_slice($resto, 6) ?: $posts;
 $dica = $posts[((int) local(agora())->format('z')) % count($posts)];
 $com_posts = categorias_com_posts($lang);
 ?>
@@ -21,11 +21,7 @@ $com_posts = categorias_com_posts($lang);
         </div>
       </a>
       <?php endforeach ?>
-      <?php if (count($slides) > 1): ?>
-      <div class="barras">
-        <?php foreach ($slides as $i => $p): ?><button type="button"<?= $i === 0 ? ' class="ativo" aria-current="true"' : '' ?> aria-label="<?= e($p['titulo']) ?>"></button><?php endforeach ?>
-      </div>
-      <?php endif ?>
+      <?= controles_carrossel($slides, $lang) ?>
     </div>
     <?php if ($laterais): ?>
     <div class="pc-laterais">

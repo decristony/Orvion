@@ -3,6 +3,21 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/textos_pc.php';
 
+/** Marcadores e setas do banner de capa (computador e aplicativo). */
+function controles_carrossel(array $slides, string $lang): string
+{
+    if (count($slides) < 2) {
+        return '';
+    }
+    $barras = '';
+    foreach ($slides as $i => $p) {
+        $barras .= '<button type="button"' . ($i === 0 ? ' class="ativo" aria-current="true"' : '') . ' aria-label="' . e($p['titulo']) . '"></button>';
+    }
+    return '<div class="barras">' . $barras . '</div><div class="setas">'
+        . '<button type="button" data-ant aria-label="' . e(tp($lang, 'anterior_s')) . '">' . icone('voltar') . '</button>'
+        . '<button type="button" data-prox aria-label="' . e(tp($lang, 'proximo_s')) . '">' . icone('seta') . '</button></div>';
+}
+
 /** Cartão do computador: foto com o assunto em etiqueta, título, resumo e assinatura. */
 function cartao_pc(array $p, string $extra = ''): string
 {
