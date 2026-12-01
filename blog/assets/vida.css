@@ -61,14 +61,16 @@
   .faixa-ad .ad-texto { padding: 24px; }
   .faixa-ad .ad-texto strong { font-size: 1.35rem; }
   .ad-vitrine { display: none; }
+  /* vertical sozinho na coluna não vira um cartaz do tamanho da tela */
+  .criativo.vertical { max-width: 420px; margin: 0 auto; }
 }
 /* celular: um quadro só, empilhado, que cabe inteiro na tela */
 @media (max-width: 767px) {
   .criativo.faixa-ad, .texto .faixa-ad, .pagina-artigo .papel .faixa-ad, .criativo.vertical { grid-template-columns: minmax(0, 1fr); width: 100%; max-width: 380px; margin: 0 auto; }
   .ad-vitrine, .ad-pontos { display: none; }
   .ad-linha { flex-direction: column; align-items: stretch; }
-  .criativo a.ad-midia { aspect-ratio: 1; }
-  .criativo a.ad-midia img, .criativo a.ad-midia video { object-position: 50% 45%; }
+  /* a arte é 4:5: no quadrado o rodapé do vídeo era cortado, então aparece inteira */
+  .criativo a.ad-midia { aspect-ratio: 4/5; }
   .faixa-ad .ad-texto, .texto .faixa-ad .ad-texto { padding: 18px; gap: 10px; align-items: stretch; text-align: center; }
   .faixa-ad .ad-texto strong, .texto .faixa-ad .ad-texto strong { font-size: 1.1rem; max-width: none; }
   .faixa-ad .ad-preco b, .texto .faixa-ad .ad-preco b { font-size: 1.8rem; }
