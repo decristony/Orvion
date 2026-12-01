@@ -57,7 +57,7 @@ $nomes_nav = array_slice(array_keys(CATEGORIAS), 0, 6);
     </form>
     <nav class="linguas" aria-label="Idioma">
       <?php foreach (IDIOMAS as $l => $info): ?>
-      <a href="<?= e($hreflang[$l] ?? "/$l/") ?>" lang="<?= e($info['hreflang']) ?>" title="<?= e($info['nome']) ?>"<?= $l === $lang ? ' aria-current="true"' : '' ?>><?= strtoupper($l) ?></a>
+      <a href="<?= e($hreflang[$l] ?? "/$l/") ?>" lang="<?= e($info['hreflang']) ?>" title="<?= e($info['nome']) ?>"<?= $l === $lang ? ' aria-current="true"' : '' ?>><img class="bandeira" src="/assets/img/bandeira-<?= $l ?>.svg" alt="" width="20" height="14"><?= strtoupper($l) ?></a>
       <?php endforeach ?>
     </nav>
     <button type="button" class="so-movel redondo abre-busca" aria-expanded="false" aria-label="<?= e(t($lang, 'buscar')) ?>"><?= icone('busca') ?></button>
@@ -88,7 +88,7 @@ $nomes_nav = array_slice(array_keys(CATEGORIAS), 0, 6);
     <button type="button" class="redondo fecha-menu" aria-label="<?= e(t($lang, 'fechar')) ?>"><?= icone('x') ?></button>
     <?php foreach (array_keys(CATEGORIAS) as $c): ?><a href="<?= e(url_categoria($c, $lang)) ?>"><?= e(categoria_nome($c, $lang)) ?></a><?php endforeach ?>
     <div class="linguas-gaveta">
-      <?php foreach (IDIOMAS as $l => $info): ?><a href="<?= e($hreflang[$l] ?? "/$l/") ?>" lang="<?= e($info['hreflang']) ?>"<?= $l === $lang ? ' aria-current="true"' : '' ?>><?= e($info['nome']) ?></a><?php endforeach ?>
+      <?php foreach (IDIOMAS as $l => $info): ?><a href="<?= e($hreflang[$l] ?? "/$l/") ?>" lang="<?= e($info['hreflang']) ?>"<?= $l === $lang ? ' aria-current="true"' : '' ?>><img class="bandeira" src="/assets/img/bandeira-<?= $l ?>.svg" alt="" width="20" height="14"><?= e($info['nome']) ?></a><?php endforeach ?>
     </div>
     <a href="https://orvionweb.com/">orvionweb.com</a>
   </div>
