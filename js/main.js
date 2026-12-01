@@ -220,7 +220,7 @@
     var active = spyItems[0];
     spyItems.forEach(function (link) {
       var href = link.getAttribute("href");
-      if (!href || href.length < 2 || href.charAt(1) === "#") return;
+      if (!href || href.length < 2 || href.charAt(0) !== "#") return;
       var target = document.querySelector(href);
       if (target && getSectionScrollTop(target) <= threshold) {
         active = link;
