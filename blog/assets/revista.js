@@ -184,30 +184,53 @@
       c.getContext('2d').drawImage(b, 0, 0);
       c.toBlob(ok, 'image/png');
     }));
+    // tudo pronto antes do clique: o navegador só deixa copiar, compartilhar e abrir aba logo após o gesto
+    const toque = matchMedia('(pointer: coarse)').matches && Boolean(navigator.canShare);
     let arquivo = null;
+    comoPng().catch(() => {});
+    if (toque) {
+      // celular e tablet: o menu do aparelho leva a imagem para o aplicativo do LinkedIn
+      fetch(d.imagem).then(r => r.blob()).then(b => {
+        const f = new File([b], 'orvion-linkedin.jpg', { type: 'image/jpeg' });
+        if (navigator.canShare({ files: [f] })) { arquivo = f; menu.hidden = false; copiar.hidden = true; explica.hidden = !direto; }
+      }).catch(() => {});
+    }
+    // na primeira vez mostra o quadro (explica o Ctrl+V e os termos); depois o clique já faz tudo
+    const jaViu = () => { try { return localStorage.getItem('orv_li_pronto') === '1'; } catch { return false; } };
+    const lembrar = () => { try { localStorage.setItem('orv_li_pronto', '1'); } catch { /* modo privado */ } };
     const abrir = () => {
       aviso.textContent = d.outros;
       quadro.showModal();
-      comoPng();
-      // celular e tablet: o menu do aparelho leva a imagem para o aplicativo do LinkedIn
-      if (matchMedia('(pointer: coarse)').matches && navigator.canShare) {
-        fetch(d.imagem).then(r => r.blob()).then(b => {
-          arquivo = new File([b], 'orvion-linkedin.jpg', { type: 'image/jpeg' });
-          if (navigator.canShare({ files: [arquivo] })) { menu.hidden = false; copiar.hidden = true; explica.hidden = !direto; }
-        });
+    };
+    const peloAparelho = async () => {
+      navigator.clipboard?.writeText(d.texto).catch(() => {});      // alguns apps descartam o texto: fica copiado
+      try { await navigator.share({ files: [arquivo], text: d.texto }); lembrar(); } catch { /* cancelado */ }
+    };
+    const copiarImagem = async () => {
+      try { await navigator.clipboard.write([new ClipboardItem({ 'image/png': comoPng() })]); return true; } catch { return false; }
+    };
+    const lembrete = el('button', 'li-lembrete', 'Imagem copiada. Na aba do LinkedIn, clique no texto, aperte Ctrl+V e publique.');
+    lembrete.type = 'button';
+    lembrete.addEventListener('click', () => lembrete.remove());
+    const compartilhar = async () => {
+      if (direto || !jaViu()) return abrir();
+      if (toque) return arquivo ? peloAparelho() : abrir();
+      if (!await copiarImagem()) {
+        abrir();
+        aviso.textContent = 'Não consegui copiar a imagem. Baixe e arraste para a publicação.';
+        return;
       }
+      document.body.append(lembrete);
+      window.open(d.abrir, '_blank', 'noopener');
     };
     fechar.addEventListener('click', () => quadro.close());
     quadro.addEventListener('click', ev => { if (ev.target === quadro) quadro.close(); });
-    menu.addEventListener('click', async () => {
-      navigator.clipboard?.writeText(d.texto).catch(() => {});      // alguns apps descartam o texto: fica copiado
-      try { await navigator.share({ files: [arquivo], text: d.texto }); } catch { /* cancelado */ }
-    });
+    menu.addEventListener('click', peloAparelho);
     copiar.addEventListener('click', async () => {
-      try {
-        await navigator.clipboard.write([new ClipboardItem({ 'image/png': comoPng() })]);
-        aviso.textContent = 'Imagem copiada. Cole com Ctrl+V na publicação.';
-      } catch {
+      if (await copiarImagem()) {
+        lembrar();
+        aviso.textContent = 'Imagem copiada. Cole com Ctrl+V na publicação. Da próxima vez, o clique já abre o LinkedIn.';
+      } else {
         aviso.textContent = 'Não consegui copiar a imagem. Baixe e arraste para a publicação.';
       }
       window.open(d.abrir, '_blank', 'noopener');
@@ -217,12 +240,12 @@
     const editar = el('a', '', 'Editar matéria');
     editar.href = d.editar;
     const postar = botao('', 'Post para o LinkedIn');
-    postar.addEventListener('click', abrir);
-    postEditor = abrir;
+    postar.addEventListener('click', compartilhar);
+    postEditor = compartilhar;
     barra.append(el('span', '', 'Editor'), editar, postar);
     document.body.append(quadro, barra);
-    // para o editor, o botão LinkedIn do artigo abre o post com o cartão
-    document.querySelectorAll('a[data-li]').forEach(a => a.addEventListener('click', ev => { ev.preventDefault(); abrir(); }));
+    // para o editor, o botão LinkedIn do artigo leva o cartão e o texto
+    document.querySelectorAll('a[data-li]').forEach(a => a.addEventListener('click', ev => { ev.preventDefault(); compartilhar(); }));
   }
 
   // salvos: ficam só neste aparelho

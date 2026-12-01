@@ -29,7 +29,7 @@ require __DIR__ . '/cabeca.php';
     <section class="caixa">
       <h2>Imagem (1080 x 1350)</h2>
       <img class="cartao-li" src="<?= e($r['imagem']) ?>" alt="Cartão do post para o LinkedIn">
-      <label>Palavra do topo (faixa vermelha)<input name="selo" value="<?= e($r['selo']) ?>" maxlength="<?= LI_SELO_MAX ?>"></label>
+      <label>Palavra do topo (faixa azul)<input name="selo" value="<?= e($r['selo']) ?>" maxlength="<?= LI_SELO_MAX ?>"></label>
       <label>Gancho na imagem<textarea name="chamada" rows="2" maxlength="<?= LI_CHAMADA_MAX ?>" required><?= e($r['chamada']) ?></textarea></label>
       <p class="botoes"><button name="acao" value="salvar">Atualizar imagem</button>
         <a class="botao-link" href="<?= e($r['imagem']) ?>" download>Baixar imagem</a></p>

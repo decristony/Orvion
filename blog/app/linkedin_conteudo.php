@@ -246,7 +246,7 @@ function li_quebrar(string $texto, float $tam, int $largura): array
 }
 
 /**
- * Cartão 1080x1350: foto ocupando tudo, faixa vermelha com a palavra-chave e a manchete embaixo.
+ * Cartão 1080x1350: foto ocupando tudo, faixa azul Orvion com a palavra-chave e a manchete embaixo.
  * $foto é opcional; sem ela usa a capa da matéria. Devolve o endereço em /uploads.
  */
 function li_cartao(array $post, string $selo, string $chamada, string $foto = ''): string
@@ -291,7 +291,7 @@ function li_cartao(array $post, string $selo, string $chamada, string $foto = ''
         li_escrever($img, $tam, $margem, $primeira + $i * $passo, $branco, $linha);
     }
 
-    // faixa vermelha centralizada no topo
+    // faixa no azul da Orvion (#0a58d6), centralizada no topo
     $selo = mb_strtoupper(trim($selo));
     if ($selo !== '') {
         for ($st = 70 * $e; $st > 30 * $e && li_largura($st, $selo) > $w - 220 * $e; $st -= 2 * $e);
@@ -299,7 +299,7 @@ function li_cartao(array $post, string $selo, string $chamada, string $foto = ''
         $x = intdiv($w - $largura, 2);
         $topo = 62 * $e;
         $altura = (int) round($st * 1.9);
-        imagefilledrectangle($img, $x, $topo, $x + $largura, $topo + $altura, imagecolorallocate($img, 230, 14, 24));
+        imagefilledrectangle($img, $x, $topo, $x + $largura, $topo + $altura, imagecolorallocate($img, 10, 88, 214));
         // centraliza pelas maiúsculas sem acento, para o acento não empurrar a palavra
         $caixa = imagettfbbox($st, 0, LI_FONTE, 'H');
         $maiuscula = $caixa[1] - $caixa[7];
@@ -354,7 +354,7 @@ function li_sincronizar(int $post_id, string $pronto = ''): array
         $chamada = mb_substr($post['titulo'], 0, LI_CHAMADA_MAX);
     }
     $foto = $r['foto'] ?? '';
-    $origem = md5(implode('|', ['v4', $selo, $chamada, $foto, $post['imagem']]));
+    $origem = md5(implode('|', ['v5', $selo, $chamada, $foto, $post['imagem']]));
     if (empty($r['imagem_manual']) && (($r['origem'] ?? '') !== $origem || !is_file(pasta_publica() . $imagem))) {
         $antiga = $imagem;
         $imagem = li_cartao($post, $selo, $chamada, $foto);

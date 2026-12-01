@@ -157,3 +157,4 @@ body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-even
 button.li-secundario { background: #fff; font-family: inherit; }
 .li-secundario[hidden], .li-principal:disabled[hidden] { display: none; }
 .li-principal:disabled { opacity: .6; cursor: default; }
+.li-lembrete { position: fixed; left: 50%; top: 16px; transform: translateX(-50%); z-index: 80; width: min(420px, calc(100vw - 32px)); border: 0; border-radius: 12px; padding: 14px 18px; background: #06122b; color: #fff; box-shadow: 0 14px 34px rgba(6,18,43,.35); font: inherit; font-size: .86rem; font-weight: 600; line-height: 1.45; cursor: pointer; }

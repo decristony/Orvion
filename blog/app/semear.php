@@ -30,6 +30,9 @@ function semear(PDO $pdo): void
     $existe = $pdo->prepare('SELECT id, editado_por, atualizado_em FROM posts WHERE lang = ? AND (slug = ? OR chave = ?)');
     $atualizar = $pdo->prepare('UPDATE posts SET titulo = ?, seo_titulo = ?, resumo = ?, html = ?, categoria = ?, imagem = ?, imagem_alt = ?, atualizado_em = ? WHERE id = ?');
     $filho = $pdo->prepare('UPDATE linkedin SET imagem = ?, foto = ?, origem = ? WHERE post_id = ? AND imagem_manual = 0 AND arte_manual <> 1');
+    // desenho novo do cartão: só troca o de mesma palavra, manchete e foto, que ninguém tenha ajustado
+    $redesenhar = $pdo->prepare("UPDATE linkedin SET imagem = ?, origem = ? WHERE post_id = ? AND origem <> ? AND selo = ? AND chamada = ?
+        AND foto = ? AND imagem_manual = 0 AND arte_manual <> 1");
     $pdo->beginTransaction();
     foreach ($dados['posts'] as $post) {
         $existe->execute([$post['lang'], $post['slug'], $post['chave']]);
@@ -40,6 +43,9 @@ function semear(PDO $pdo): void
                 if (isset($filhos[$post['id']])) {
                     $filho->execute([$filhos[$post['id']]['imagem'], $filhos[$post['id']]['foto'], $filhos[$post['id']]['origem'], $atual['id']]);
                 }
+            }
+            if (!$atual['editado_por'] && ($f = $filhos[$post['id']] ?? null) && $post['imagem'] !== '') {
+                $redesenhar->execute([$f['imagem'], $f['origem'], $atual['id'], $f['origem'], $f['selo'], $f['chamada'], $f['foto']]);
             }
             continue;
         }
