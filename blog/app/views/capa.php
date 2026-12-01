@@ -37,7 +37,6 @@ foreach (array_slice($resto, 10) as $p) {
     <a class="slide<?= $i === 0 ? ' ativo' : '' ?>" href="<?= e(url_post($p)) ?>"<?= $i ? ' tabindex="-1" aria-hidden="true"' : '' ?>>
       <div class="foto"><?= capa_img($p, $i === 0, '(min-width: 1025px) 1px, 100vw') ?></div>
       <div class="txt">
-        <span class="selo"><?= e(t($lang, 'destaque')) ?> · <?= e(categoria_nome($p['categoria'], $lang)) ?></span>
         <h2><?= e($p['titulo']) ?></h2>
         <p><?= e($p['resumo']) ?></p>
         <span class="botao"><?= e(t($lang, 'ler')) ?></span>

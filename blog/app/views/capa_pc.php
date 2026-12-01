@@ -14,7 +14,6 @@ $com_posts = categorias_com_posts($lang);
       <a class="slide<?= $i === 0 ? ' ativo' : '' ?>" href="<?= e(url_post($p)) ?>"<?= $i ? ' tabindex="-1" aria-hidden="true"' : '' ?>>
         <?= capa_img($p, $i === 0, '(max-width: 1024px) 1px, 860px') ?>
         <div class="txt">
-          <span class="etiqueta"><?= e(t($lang, 'destaque')) ?></span>
           <h2><?= e($p['titulo']) ?></h2>
           <p><?= e($p['resumo']) ?></p>
           <span class="pc-botao"><?= e(t($lang, 'ler')) ?> <?= icone('seta') ?></span>
