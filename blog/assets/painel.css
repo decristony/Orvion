@@ -66,3 +66,8 @@ a.situacao { text-decoration: none; }
 .passos { margin: 8px 0 0; padding-left: 20px; font-size: .86rem; line-height: 1.6; }
 .passos code { overflow-wrap: anywhere; }
 form.caixa label { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
+/* redefinir a senha de outro editor */
+.redefinir { margin-top: 8px; }
+.redefinir summary { cursor: pointer; font-size: .8rem; color: var(--ciano); }
+.redefinir form { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; min-width: 220px; }
+.redefinir label { display: flex; flex-direction: column; gap: 4px; font-size: .78rem; }

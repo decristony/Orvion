@@ -263,6 +263,26 @@ if ($rota === 'acessos') {
         } elseif ($acao === 'alternar' && $id !== $eu['id']) {
             q('UPDATE usuarios SET ativo = 1 - ativo, versao_sessao = versao_sessao + 1 WHERE id = ?', [$id]);
             aviso('Acesso atualizado.');
+        } elseif ($acao === 'senha' && $id !== $eu['id']) {
+            // confirma a senha de quem está trocando; a do outro editor nunca aparece
+            $chave = 'conta:' . $eu['id'];
+            $nova = (string) ($_POST['nova'] ?? '');
+            $alvo = q('SELECT login FROM usuarios WHERE id = ?', [$id])->fetchColumn();
+            if (bloqueado($chave, 5)) {
+                aviso('Muitas tentativas. Aguarde 15 minutos.', 'erro');
+            } elseif (!password_verify((string) ($_POST['atual'] ?? ''), (string) q('SELECT senha_hash FROM usuarios WHERE id = ?', [$eu['id']])->fetchColumn())) {
+                registrar_tentativa($chave);
+                aviso('A sua senha não confere. Nada foi alterado.', 'erro');
+            } elseif ($alvo === false) {
+                aviso('Editor não encontrado.', 'erro');
+            } elseif ($erro = validar_senha($nova)) {
+                aviso($erro, 'erro');
+            } else {
+                // derruba as sessões abertas dele e libera o login se estava bloqueado por tentativas
+                q('UPDATE usuarios SET senha_hash = ?, versao_sessao = versao_sessao + 1 WHERE id = ?', [password_hash($nova, algoritmo_senha()), $id]);
+                q("DELETE FROM tentativas WHERE chave LIKE ?", ['par:%:' . $alvo]);
+                aviso("Senha de $alvo redefinida. Passe a nova senha por um meio privado; ele pode trocá-la em Minha senha.");
+            }
         } elseif ($acao === 'token') {
             $token = 'orv_' . bin2hex(random_bytes(32));
             $nome = mb_substr(trim((string) ($_POST['nome'] ?? '')), 0, 40) ?: 'automação';

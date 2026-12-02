@@ -15,6 +15,12 @@ require __DIR__ . '/cabeca.php';
       <td><?php if ($u['id'] !== $eu['id']): ?>
         <form method="post"><?= campo_csrf() ?><input type="hidden" name="id" value="<?= (int) $u['id'] ?>">
           <button name="acao" value="alternar"><?= $u['ativo'] ? 'Desativar' : 'Reativar' ?></button></form>
+        <details class="redefinir"><summary>Redefinir senha</summary>
+          <form method="post"><?= campo_csrf() ?><input type="hidden" name="id" value="<?= (int) $u['id'] ?>">
+            <label>Nova senha para <?= e($u['login']) ?> (12 ou mais)<input type="password" name="nova" required minlength="12" autocomplete="new-password"></label>
+            <label>Sua senha, para confirmar<input type="password" name="atual" required autocomplete="current-password"></label>
+            <button class="principal" name="acao" value="senha">Salvar nova senha</button>
+          </form></details>
       <?php endif ?></td>
     </tr>
   <?php endforeach ?>
