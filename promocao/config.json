@@ -1,0 +1,97 @@
+{
+  "whatsapp": "5561998512796",
+  "atendente": "Tony",
+  "preco": 797,
+  "precoDe": 2497,
+  "inclusos": 3,
+  "extra": 150,
+  "fim": "2026-12-31T23:59:00-03:00",
+  "pixel": "",
+  "avisoEmail": "",
+  "sugestao": [
+    "whatsapp",
+    "gmn",
+    "pixel"
+  ],
+  "presentes": [
+    {
+      "id": "whatsapp",
+      "rotulo": "WhatsApp",
+      "icone": "wa",
+      "titulo": "WhatsApp e formulário",
+      "curto": "Contato direto, em um toque.",
+      "valor": 350,
+      "longo": "Um botão do WhatsApp sempre à vista e um formulário de contato no site. O cliente fala com você em um toque, sem precisar salvar seu número."
+    },
+    {
+      "id": "kit-instagram",
+      "rotulo": "Instagram",
+      "icone": "imagem",
+      "titulo": "Kit de Instagram",
+      "curto": "Posts no Canva com o seu visual.",
+      "valor": 490,
+      "longo": "Modelos de posts e stories no Canva com as cores e as fontes do seu site. Você troca o texto, a foto, e publica."
+    },
+    {
+      "id": "ajustes",
+      "rotulo": "Ajustes",
+      "icone": "ajuste",
+      "titulo": "30 dias de ajustes",
+      "curto": "Mudanças depois de publicar, sem custo.",
+      "valor": 600,
+      "longo": "Depois que o site vai ao ar, você tem 30 dias para pedir mudanças de texto, foto ou detalhes, sem pagar nada a mais."
+    },
+    {
+      "id": "criativos",
+      "rotulo": "Anúncios",
+      "icone": "anuncio",
+      "titulo": "3 criativos de anúncio",
+      "curto": "Artes prontas para você anunciar.",
+      "valor": 300,
+      "longo": "Três artes prontas para anunciar no Instagram e no Facebook, no tamanho certo e com o mesmo visual do site."
+    },
+    {
+      "id": "pixel",
+      "rotulo": "Pixel",
+      "icone": "alvo",
+      "titulo": "Pixel e eventos",
+      "curto": "Meça cliques e contatos nos anúncios.",
+      "valor": 450,
+      "longo": "Instalamos o Pixel da Meta e marcamos os cliques no WhatsApp e no formulário. Assim você vê quais anúncios trazem contatos de verdade."
+    },
+    {
+      "id": "obrigado",
+      "rotulo": "Obrigado",
+      "icone": "doc",
+      "titulo": "Página de obrigado",
+      "curto": "Confirmação com a sua marca.",
+      "valor": 250,
+      "longo": "A página que aparece depois que o cliente envia o formulário, confirmando o contato com a sua marca. Também ajuda a medir os anúncios."
+    },
+    {
+      "id": "ab",
+      "rotulo": "Teste A/B",
+      "icone": "colunas",
+      "titulo": "Teste A/B",
+      "curto": "Duas versões no ar para comparar.",
+      "valor": 700,
+      "longo": "Duas versões da página no ar ao mesmo tempo, com títulos ou botões diferentes, para descobrir qual delas traz mais contatos."
+    },
+    {
+      "id": "gmn",
+      "rotulo": "Google",
+      "icone": "pin",
+      "titulo": "Google Meu Negócio",
+      "curto": "Perfil pronto no Google Maps.",
+      "valor": 450,
+      "longo": "Criamos ou arrumamos seu perfil no Google Maps com fotos, horário, endereço e o link do site, para você aparecer nas buscas da sua região."
+    }
+  ],
+  "bonus": {
+    "id": "link-bio",
+    "titulo": "Link na bio personalizado",
+    "curto": "Livre-se do Linktree: sua página, sua marca.",
+    "valor": 250,
+    "longo": "Uma página sua para o link da bio do Instagram, no lugar do Linktree, com os botões que você quiser e o visual do seu site."
+  }
+}
