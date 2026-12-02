@@ -72,6 +72,41 @@ if ($rota === 'instalar') {
     exit;
 }
 
+// Recuperação: chave de uso único, para quando nenhum administrador consegue entrar.
+if ($rota === 'recuperar') {
+    $resumo = (string) cfg('chave_recuperacao_hash');
+    $usadas = pasta_dados() . '/recuperacoes-usadas.txt';
+    if (strlen($resumo) !== 64 || (is_file($usadas) && str_contains((string) file_get_contents($usadas), $resumo))) {
+        http_response_code(404);
+        exit('Não disponível.');
+    }
+    $erro = null;
+    if ($metodo === 'POST') {
+        exigir_csrf();
+        $ip = 'recuperar:' . ($_SERVER['REMOTE_ADDR'] ?? '?');
+        $login = mb_strtolower(trim((string) ($_POST['login'] ?? '')));
+        $nova = (string) ($_POST['senha'] ?? '');
+        if (bloqueado($ip, 5)) {
+            $erro = 'Muitas tentativas. Aguarde 15 minutos.';
+        } elseif (!hash_equals($resumo, hash('sha256', trim((string) ($_POST['chave'] ?? ''))))) {
+            registrar_tentativa($ip);
+            $erro = 'Chave de recuperação incorreta.';
+        } elseif (!($alvo = q('SELECT id FROM usuarios WHERE login = ?', [$login])->fetchColumn())) {
+            $erro = 'Esse usuário não existe. Confira o login (letras minúsculas).';
+        } elseif ($erro = validar_senha($nova)) {
+            // mensagem já preenchida
+        } else {
+            q('UPDATE usuarios SET senha_hash = ?, ativo = 1, versao_sessao = versao_sessao + 1 WHERE id = ?', [password_hash($nova, algoritmo_senha()), $alvo]);
+            q('DELETE FROM tentativas WHERE chave LIKE ?', ['par:%:' . $login]);
+            file_put_contents($usadas, $resumo . "\n", FILE_APPEND | LOCK_EX);   // a chave não vale de novo
+            aviso('Senha redefinida. Entre com a nova senha.');
+            ir('/painel/entrar');
+        }
+    }
+    view('painel/entrar', ['modo' => 'recuperar', 'erro' => $erro]);
+    exit;
+}
+
 if ($rota === 'entrar') {
     if ($sem_usuarios) {
         ir('/painel/instalar');      // primeiro acesso: ainda não há editor

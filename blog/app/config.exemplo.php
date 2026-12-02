@@ -10,6 +10,9 @@ return [
     'chave_instalacao' => '',
     // SHA-256 de uma segunda chave aceita na instalação, para não depender do gerenciador de arquivos.
     // Só o resumo fica aqui (a chave é longa e aleatória). Vale apenas enquanto não há nenhum editor.
+    // SHA-256 da chave de recuperação (/painel/recuperar): troca a senha de um editor quando ninguém
+    // consegue entrar. Vale uma vez só; para outra, gere chave nova e publique o resumo novo.
+    'chave_recuperacao_hash' => '8f91ebd213e8c45685c6f69f1517eea29fdfc0e1506feaa734abfbaac8236f01',
     'chave_instalacao_hash' => 'e8c55f2829b022e81d954fe6a406e4bfe874994839534157df505e405b8b1a49',
     // true apenas em desenvolvimento (mostra erros na tela).
     'depurar' => false,
