@@ -85,7 +85,7 @@
     try { sessionStorage.setItem('orv_utm', JSON.stringify(salvo)); } catch (e) { /* sem storage */ }
     return salvo;
   }
-  const utm = guardaUtm();
+  guardaUtm(); // guarda na sessão para a futura página de captura com formulário
   const track = (nome, dados) => { if (window.fbq) window.fbq('track', nome, dados || {}); };
   function carregaPixel(id) {
     if (window.fbq) return;
@@ -1029,25 +1029,22 @@
       }, { amount: 0.2 });
     }
 
-    /* ----- Lead ----- */
-    const dlg = $('#leadDlg');
-    const form = $('#leadForm');
-    const erro = $('#leadErro');
-    const chips = $('#leadResumo');
-    const submit = $('button[type=submit]', form);
-
-    function mensagemWa(nome) {
+    /* ----- Envio: direto para o WhatsApp, com a caixa escolhida na mensagem ----- */
+    function mensagemWa() {
       const extras = Math.max(0, sel.length - inc);
-      const linhas = [
-        `Olá! ${nome ? 'Sou ' + nome + '. ' : ''}Vim pela Promoção de Natal da Orvion e quero meu site por ${brl(cfg.preco)}.`,
-        `Presentes: ${sel.length ? sel.map(id => porId[id].titulo).join(', ') : 'ainda vou escolher'}`
-      ];
-      if (extras) linhas.push(`Extras: ${extras} (+${brl(extras * extraV)})`);
-      linhas.push(`Bônus ${cfg.bonus.titulo.toLowerCase()}: ${extras ? 'sim' : 'não'}`);
-      linhas.push(`Total: ${brl(total())}`);
+      const linhas = [`Olá! Vim pela Promoção de Natal da Orvion e quero meu site por ${brl(cfg.preco)}.`, ''];
+      if (sel.length) {
+        linhas.push('Minha caixa:');
+        sel.forEach((id, i) => linhas.push(`- ${porId[id].titulo}${i >= inc ? ' (+' + brl(extraV) + ')' : ''}`));
+        if (extras) linhas.push(`- Bônus: ${cfg.bonus.titulo} (grátis)`);
+        linhas.push('', `Total: ${brl(total())}`);
+      } else {
+        linhas.push('Ainda vou escolher os presentes.');
+      }
       return linhas.join('\n');
     }
-    const urlWa = nome => `https://wa.me/${cfg.whatsapp}?text=${encodeURIComponent(mensagemWa(nome))}`;
+    const urlWa = () => `https://wa.me/${cfg.whatsapp}?text=${encodeURIComponent(mensagemWa())}`;
+    const vaiWa = () => { window.location.assign(urlWa()); };
 
     // Oferta: com exatamente os presentes grátis, mostra uma vez o 4º + bônus antes do envio
     const oDlg = $('#ofertaDlg');
@@ -1090,17 +1087,9 @@
         vibra(30);
         return;
       }
-      const extras = Math.max(0, sel.length - inc);
-      const partes = sel.map((id, i) => `<span class="${i >= inc ? 'ex' : ''}" style="--i:${i}">${esc(porId[id].titulo)}${i >= inc ? ' +' + brl(extraV) : ''}</span>`);
-      if (extras) partes.push(`<span style="--i:${sel.length}">Bônus: ${esc(cfg.bonus.titulo)}</span>`);
-      partes.push(`<span class="tot" style="--i:${partes.length}">Total ${brl(total())}</span>`);
-      chips.innerHTML = partes.join('');
-      erro.hidden = true;
-      submit.disabled = false;
-      abre(dlg);
-      const t = $('#leadT');
-      t.tabIndex = -1;
-      t.focus({ preventScroll: true });
+      track('Lead', { value: total(), currency: 'BRL' });
+      track('Contact');
+      vaiWa();
     }
     $$('[data-enviar]').forEach(b => b.addEventListener('click', abreLead));
     if (fBtn) fBtn.addEventListener('click', e => {
@@ -1111,44 +1100,7 @@
       $('#escolha').scrollIntoView({ behavior: rm ? 'auto' : 'smooth', block: 'start' });
     });
 
-    const inpWhats = form.elements.whats;
-    inpWhats.addEventListener('input', () => {
-      let d = inpWhats.value.replace(/\D/g, '');
-      if (d.length > 11 && d.startsWith('55')) d = d.slice(2);
-      d = d.slice(0, 11);
-      let o = d;
-      if (d.length > 2) o = `(${d.slice(0, 2)}) ${d.slice(2, d.length > 10 ? 7 : 6)}${d.length > (d.length > 10 ? 7 : 6) ? '-' + d.slice(d.length > 10 ? 7 : 6) : ''}`;
-      else if (d.length) o = `(${d}`;
-      inpWhats.value = o;
-    });
-
-    const vaiWa = nome => { window.location.assign(urlWa(nome)); };
-
-    form.addEventListener('submit', async e => {
-      e.preventDefault();
-      const nome = form.elements.nome.value.trim();
-      let d = inpWhats.value.replace(/\D/g, '');
-      if (d.length >= 12 && d.startsWith('55')) d = d.slice(2);
-      if (nome.length < 2) { mostraErro('Escreva seu nome.'); form.elements.nome.focus(); return; }
-      if (d.length < 10 || d.length > 11) { mostraErro('Confira o WhatsApp com DDD.'); inpWhats.focus(); return; }
-      erro.hidden = true;
-      submit.disabled = true;
-
-      const corpo = JSON.stringify({ nome, whats: '55' + d, presentes: sel, utm, hp: form.elements.hp.value });
-      try {
-        await Promise.race([
-          fetch('enviar.php', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: corpo, keepalive: true }).catch(() => null),
-          new Promise(r => setTimeout(r, 1800))
-        ]);
-      } catch (err) { /* segue para o WhatsApp mesmo assim */ }
-      track('Lead', { value: total(), currency: 'BRL' });
-      track('Contact');
-      vaiWa(nome);
-    });
-    function mostraErro(t) { erro.textContent = t; erro.hidden = false; }
-
-    $('#soWhats').addEventListener('click', () => { track('Contact'); vaiWa(''); });
-    $$('[data-wa-direto]').forEach(b => b.addEventListener('click', () => { track('Contact'); vaiWa(''); }));
+    $$('[data-wa-direto]').forEach(b => b.addEventListener('click', () => { track('Contact'); vaiWa(); }));
   }
 
   /* ---------- Cookies / Pixel (só se houver ID) ---------- */
