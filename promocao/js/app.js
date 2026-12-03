@@ -1044,7 +1044,12 @@
       return linhas.join('\n');
     }
     const urlWa = () => `https://wa.me/${cfg.whatsapp}?text=${encodeURIComponent(mensagemWa())}`;
-    const vaiWa = () => { window.location.assign(urlWa()); };
+    // Com o Pixel ativo, espera um instante para o evento sair antes de trocar de página
+    const vaiWa = () => {
+      const u = urlWa();
+      if (window.fbq) setTimeout(() => window.location.assign(u), 350);
+      else window.location.assign(u);
+    };
 
     // Oferta: com exatamente os presentes grátis, mostra uma vez o 4º + bônus antes do envio
     const oDlg = $('#ofertaDlg');
