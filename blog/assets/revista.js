@@ -124,6 +124,7 @@
   function montarEditor(d) {
     const el = (tag, classe, texto) => { const n = document.createElement(tag); if (classe) n.className = classe; if (texto) n.textContent = texto; return n; };
     const botao = (classe, texto) => { const b = el('button', classe, texto); b.type = 'button'; return b; };
+    const nomeArquivo = 'orvion-linkedin-' + (location.pathname.split('/').filter(Boolean).pop() || 'post') + '.png';
 
     // o LinkedIn não aceita imagem por link: o cartão vai pela área de transferência (ou pelo menu do celular)
     const quadro = el('dialog', 'li-dialogo');
@@ -132,13 +133,13 @@
     const foto = el('img');
     foto.src = d.imagem;
     foto.alt = '';
-    const explica = el('p', '', 'Ao abrir, a imagem já vai copiada e o texto preenchido. Dentro da publicação, aperte Ctrl+V para colar a imagem.');
-    const copiar = botao('li-principal', 'Copiar imagem e abrir o LinkedIn');
+    const explica = el('p', '', 'Ao abrir, a imagem já vai baixada e o texto preenchido. Na publicação, clique no ícone de foto e escolha o arquivo baixado.');
+    const copiar = botao('li-principal', 'Baixar imagem e abrir o LinkedIn');
     const menu = botao('li-principal', 'Compartilhar imagem e texto');
     menu.hidden = true;
     const baixar = el('a', 'li-secundario', 'Baixar imagem');
     baixar.href = d.imagem;
-    baixar.download = '';
+    baixar.download = nomeArquivo;
     const aviso = el('p', 'li-aviso');
     aviso.setAttribute('role', 'status');
     const termos = el('p', 'li-termos', 'Ao continuar para o LinkedIn, você concorda com os ');
@@ -208,32 +209,44 @@
       navigator.clipboard?.writeText(d.texto).catch(() => {});      // alguns apps descartam o texto: fica copiado
       try { await navigator.share({ files: [arquivo], text: d.texto }); lembrar(); } catch { /* cancelado */ }
     };
-    const copiarImagem = async () => {
-      try { await navigator.clipboard.write([new ClipboardItem({ 'image/png': comoPng() })]); return true; } catch { return false; }
+    // o servidor pode entregar a foto em WebP, que o LinkedIn recusa: baixa sempre em PNG
+    const baixarImagem = async () => {
+      try {
+        const url = URL.createObjectURL(await comoPng());
+        const a = el('a');
+        a.href = url;
+        a.download = nomeArquivo;
+        document.body.append(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 60000);
+        return true;
+      } catch { return false; }
     };
-    const lembrete = el('button', 'li-lembrete', 'Imagem copiada. Na aba do LinkedIn, clique no texto, aperte Ctrl+V e publique.');
+    const lembrete = el('button', 'li-lembrete', 'Imagem baixada. Na aba do LinkedIn, clique no ícone de foto, escolha o arquivo baixado e publique.');
     lembrete.type = 'button';
     lembrete.addEventListener('click', () => lembrete.remove());
     const compartilhar = async () => {
       if (direto || !jaViu()) return abrir();
       if (toque) return arquivo ? peloAparelho() : abrir();
-      if (!await copiarImagem()) {
+      if (!await baixarImagem()) {
         abrir();
-        aviso.textContent = 'Não consegui copiar a imagem. Baixe e arraste para a publicação.';
+        aviso.textContent = 'Não consegui baixar a imagem. Use o botão Baixar imagem.';
         return;
       }
       document.body.append(lembrete);
       window.open(d.abrir, '_blank', 'noopener');
     };
     fechar.addEventListener('click', () => quadro.close());
+    baixar.addEventListener('click', async ev => { ev.preventDefault(); if (!await baixarImagem()) location.href = d.imagem; });
     quadro.addEventListener('click', ev => { if (ev.target === quadro) quadro.close(); });
     menu.addEventListener('click', peloAparelho);
     copiar.addEventListener('click', async () => {
-      if (await copiarImagem()) {
+      if (await baixarImagem()) {
         lembrar();
-        aviso.textContent = 'Imagem copiada. Cole com Ctrl+V na publicação. Da próxima vez, o clique já abre o LinkedIn.';
+        aviso.textContent = 'Imagem baixada. Na publicação, clique no ícone de foto e escolha o arquivo. Da próxima vez, o clique já faz tudo.';
       } else {
-        aviso.textContent = 'Não consegui copiar a imagem. Baixe e arraste para a publicação.';
+        aviso.textContent = 'Não consegui baixar a imagem. Use o botão Baixar imagem.';
       }
       window.open(d.abrir, '_blank', 'noopener');
     });

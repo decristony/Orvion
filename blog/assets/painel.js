@@ -48,3 +48,27 @@ try {
   if (document.querySelector('body > header')) localStorage.setItem('orv_editor', '1');
   else localStorage.removeItem('orv_editor');
 } catch { /* modo privado */ }
+
+// "Baixar imagem" do cartão: o servidor pode entregar WebP, que o LinkedIn recusa; baixa em PNG
+document.addEventListener('click', async ev => {
+  const a = ev.target.closest('a[download][href*="/uploads/"]');
+  if (!a) return;
+  ev.preventDefault();
+  try {
+    const bitmap = await createImageBitmap(await (await fetch(a.href)).blob());
+    const c = document.createElement('canvas');
+    c.width = bitmap.width;
+    c.height = bitmap.height;
+    c.getContext('2d').drawImage(bitmap, 0, 0);
+    const url = URL.createObjectURL(await new Promise(ok => c.toBlob(ok, 'image/png')));
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = a.href.split('/').pop().replace(/-[0-9a-f]{8}\.\w+$/, '').replace(/\.\w+$/, '') + '.png';
+    document.body.append(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+  } catch {
+    location.href = a.href;
+  }
+});
