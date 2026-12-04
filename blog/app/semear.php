@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 // Matérias que vêm no pacote. Entram as que ainda não existem (idioma + endereço). As que já
 // estão no servidor só são atualizadas quando o pacote é mais novo E nenhum editor as ajustou.
-// Data de publicação, situação e curtidas do servidor não mudam.
+// Situação e curtidas do servidor não mudam. A data só muda em matéria ainda agendada (ver $reagendar).
 function semear(PDO $pdo): void
 {
     $origem = __DIR__ . '/../semente';
@@ -27,7 +27,10 @@ function semear(PDO $pdo): void
         $s->execute(array_values($linha));
         return $s->rowCount() === 1;
     };
-    $existe = $pdo->prepare('SELECT id, editado_por, atualizado_em FROM posts WHERE lang = ? AND (slug = ? OR chave = ?)');
+    $existe = $pdo->prepare('SELECT id, editado_por, atualizado_em, publicado_em FROM posts WHERE lang = ? AND (slug = ? OR chave = ?)');
+    // agenda nova do pacote: só mexe em matéria que ainda vai sair, nos dois lados, e que nenhum editor ajustou
+    $reagendar = $pdo->prepare('UPDATE posts SET publicado_em = ? WHERE id = ?');
+    $agora = gmdate('Y-m-d H:i:s');
     $atualizar = $pdo->prepare('UPDATE posts SET titulo = ?, seo_titulo = ?, resumo = ?, html = ?, categoria = ?, imagem = ?, imagem_alt = ?, atualizado_em = ? WHERE id = ?');
     $filho = $pdo->prepare('UPDATE linkedin SET imagem = ?, foto = ?, origem = ? WHERE post_id = ? AND imagem_manual = 0 AND arte_manual <> 1');
     // desenho novo do cartão: só troca o de mesma palavra, manchete e foto, que ninguém tenha ajustado
@@ -37,6 +40,10 @@ function semear(PDO $pdo): void
     foreach ($dados['posts'] as $post) {
         $existe->execute([$post['lang'], $post['slug'], $post['chave']]);
         if ($atual = $existe->fetch()) {
+            $nova = (string) ($post['publicado_em'] ?? '');
+            if (!$atual['editado_por'] && $nova > $agora && (string) $atual['publicado_em'] > $agora && $nova !== $atual['publicado_em']) {
+                $reagendar->execute([$nova, $atual['id']]);
+            }
             if (!$atual['editado_por'] && $post['atualizado_em'] > $atual['atualizado_em']) {
                 $atualizar->execute([$post['titulo'], $post['seo_titulo'], $post['resumo'], $post['html'], $post['categoria'],
                     $post['imagem'], $post['imagem_alt'], $post['atualizado_em'], $atual['id']]);
