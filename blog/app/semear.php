@@ -36,6 +36,8 @@ function semear(PDO $pdo): void
     // desenho novo do cartão: só troca o de mesma palavra, manchete e foto, que ninguém tenha ajustado
     $redesenhar = $pdo->prepare("UPDATE linkedin SET imagem = ?, origem = ? WHERE post_id = ? AND origem <> ? AND selo = ? AND chamada = ?
         AND foto = ? AND imagem_manual = 0 AND arte_manual <> 1");
+    // texto novo do post filho escrito pela automação: não passa por cima do que um editor escreveu no servidor
+    $retexto = $pdo->prepare('UPDATE linkedin SET texto = ?, texto_manual = 2 WHERE post_id = ? AND texto_manual <> 1 AND texto <> ?');
     $pdo->beginTransaction();
     foreach ($dados['posts'] as $post) {
         $existe->execute([$post['lang'], $post['slug'], $post['chave']]);
@@ -53,6 +55,9 @@ function semear(PDO $pdo): void
             }
             if (!$atual['editado_por'] && ($f = $filhos[$post['id']] ?? null) && $post['imagem'] !== '') {
                 $redesenhar->execute([$f['imagem'], $f['origem'], $atual['id'], $f['origem'], $f['selo'], $f['chamada'], $f['foto']]);
+            }
+            if (!$atual['editado_por'] && ($f = $filhos[$post['id']] ?? null) && (int) $f['texto_manual'] === 2) {
+                $retexto->execute([$f['texto'], $atual['id'], $f['texto']]);
             }
             continue;
         }

@@ -4,7 +4,7 @@ declare(strict_types=1);
 // Anúncios da própria Orvion, mostrados nos espaços enquanto o AdSense está desligado.
 // Mídia em public/assets/ads (gerada por criativos-orvion/gerar_web.py).
 
-const PRECO_SITE = 'R$ 750';
+const PRECO_SITE = 'R$ 797';
 
 // o que a oferta entrega, em três etiquetas
 const PONTOS = [

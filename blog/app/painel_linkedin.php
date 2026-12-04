@@ -104,7 +104,7 @@ function li_acao(array $post, array $r, array $eu): void
     $acao = (string) ($_POST['acao'] ?? 'salvar');
     $id = (int) $post['id'];
 
-    if ($acao === 'modelo-isca' || $acao === 'modelo-curta') {
+    if (in_array($acao, ['modelo-nota', 'modelo-isca', 'modelo-curta'], true)) {
         q('UPDATE linkedin SET texto = ?, texto_manual = 1 WHERE post_id = ?', [li_texto($post, substr($acao, 7)), $id]);
         aviso('Texto gerado de novo.');
         return;

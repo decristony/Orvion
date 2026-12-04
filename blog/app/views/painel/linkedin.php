@@ -23,6 +23,7 @@ require __DIR__ . '/cabeca.php';
       <textarea name="texto" rows="18" maxlength="<?= LI_MAX ?>" data-contar><?= "\n" . e($texto) ?></textarea></label>
     <p class="dica"><span data-contagem><?= mb_strlen($texto) ?></span> de <?= LI_MAX ?> caracteres</p>
     <p class="botoes">
+      <button name="acao" value="modelo-nota">Gerar nota informativa</button>
       <button name="acao" value="modelo-isca">Gerar isca com 5 itens</button>
       <button name="acao" value="modelo-curta">Gerar chamada curta</button>
     </p>

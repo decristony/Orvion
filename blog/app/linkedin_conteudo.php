@@ -9,6 +9,7 @@ const LI_MAX = 3000;
 
 const LI_FRASES = [
     'pt' => [
+        'mais' => 'Mais informações em:',
         'curta' => "Matéria nova no blog: {titulo}\n\n{resumo}\n\nLeia completa:\n{link}",
         'abre_n' => 'Alguns exemplos:', 'abre_perguntas' => 'Algumas perguntas que valem a resposta:',
         'abre' => 'Alguns pontos para começar:', 'fecha_n' => 'E o melhor: são coisas simples de aplicar no dia a dia. Separei {n} dicas práticas no artigo completo.',
@@ -17,6 +18,7 @@ const LI_FRASES = [
        
     ],
     'en' => [
+        'mais' => 'More information:',
         'curta' => "New on the blog: {titulo}\n\n{resumo}\n\nRead the full story:\n{link}",
         'abre_n' => 'A few examples:', 'abre_perguntas' => 'Some questions worth answering:',
         'abre' => 'A few points to get started:', 'fecha_n' => 'And the best part: these are simple to apply day to day. I gathered {n} practical tips in the full article.',
@@ -25,6 +27,7 @@ const LI_FRASES = [
        
     ],
     'es' => [
+        'mais' => 'Más información en:',
         'curta' => "Nuevo en el blog: {titulo}\n\n{resumo}\n\nLee el artículo completo:\n{link}",
         'abre_n' => 'Algunos ejemplos:', 'abre_perguntas' => 'Algunas preguntas que vale la pena responder:',
         'abre' => 'Algunos puntos para empezar:', 'fecha_n' => 'Y lo mejor: son cosas simples de aplicar en el día a día. Reuní {n} consejos prácticos en el artículo completo.',
@@ -100,11 +103,18 @@ function li_itens(array $post): array
     return [[], 'itens'];
 }
 
-/** $modelo: 'isca' (5 itens + "quer ver o resto?") ou 'curta' (chamada de uma frase). */
+/** $modelo: 'nota' (nota informativa, o padrão), 'isca' (5 itens + "quer ver o resto?") ou 'curta' (chamada de uma frase). */
 function li_texto(array $post, string $modelo): string
 {
     $f = LI_FRASES[$post['lang']];
     $tags = LI_TAGS[$post['categoria']] ?? '';
+    if ($modelo === 'nota') {
+        return trim($post['resumo']) . "
+
+{$f['mais']} {link}
+
+$tags";
+    }
     [$itens, $tipo] = li_itens($post);
     if ($modelo === 'curta' || !$itens) {
         $texto = strtr($f['curta'], ['{titulo}' => $post['titulo'], '{resumo}' => $post['resumo']]);
@@ -340,7 +350,7 @@ function li_sincronizar(int $post_id, string $pronto = ''): array
         $texto = str_contains($texto_pronto, '{link}') ? $texto_pronto : "$texto_pronto\n\n{link}";
         $autor = 2;
     } elseif ($autor === 0) {
-        $texto = li_texto($post, 'isca');
+        $texto = li_texto($post, 'nota');
     }
     $arte = (int) ($r['arte_manual'] ?? 0);
     $selo = $r['selo'] ?? '';
